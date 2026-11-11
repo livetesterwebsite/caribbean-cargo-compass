@@ -28,7 +28,7 @@ const MAP: Record<string, string> = {
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-l-4 px-2.5 py-0.5 text-xs font-medium", MAP[status.toLowerCase()] ?? MAP.draft, className)}>
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-l-4 px-2.5 py-0.5 text-xs font-medium", MAP[status.toLowerCase()] ?? MAP["draft"], className)}>
       {status}
     </span>
   );

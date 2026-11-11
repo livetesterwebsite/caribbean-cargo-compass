@@ -1,7 +1,7 @@
 // Deterministic fictional mock data for the prototype.
 let seed = 42;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length)];
+const pick = <T,>(a: readonly T[]): T => a[Math.floor(rnd() * a.length)]!;
 const int = (a: number, b: number) => Math.floor(rnd() * (b - a + 1)) + a;
 
 export const ORDER_STATUSES = ["Pending", "Picked Up", "In Warehouse", "In Container", "Shipped", "Arrived", "Delivered", "Cancelled"] as const;

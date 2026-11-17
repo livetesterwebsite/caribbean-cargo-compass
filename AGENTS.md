@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Prototype conventions
+- Operations demo data lives in session-only API modules alongside existing mocks; do not imply durable storage or live integrations.
+- Reuse shared operations screens across explicit menu routes so creation forms and lists share one query cache and workflow.

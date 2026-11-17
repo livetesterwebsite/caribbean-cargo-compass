@@ -62,11 +62,11 @@ function StaffDashboard() {
   return (
     <>
       <StatusBanner />
-      <PageHeader title="Dashboard" crumbs={[{ label: "Dashboard" }]} actions={<Button asChild><Link to="/orders/new">Request a Pickup</Link></Button>} />
+      <PageHeader title="Dashboard" crumbs={[{ label: "Dashboard" }]} actions={<Button asChild><Link to="/orders/$id" params={{ id: "new" }}>Request a Pickup</Link></Button>} />
       <form className="card-soft mb-6 flex flex-col gap-2 p-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); toast("Searching…"); }}>
         <Select value={cat} onValueChange={setCat}>
           <SelectTrigger className="sm:w-44" aria-label="Search category"><SelectValue /></SelectTrigger>
-          <SelectContent>{[["bol", "BOL ID"], ["shipper", "Shipper"], ["consignee", "Consignee"], ["container", "Container"], ["tracking", "Tracking number"]].map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
+          <SelectContent>{[["bol", "BOL ID"], ["shipper", "Shipper"], ["consignee", "Consignee"], ["container", "Container"], ["tracking", "Tracking number"]].map(([v, l]) => <SelectItem key={v} value={v!}>{l}</SelectItem>)}</SelectContent>
         </Select>
         <Input placeholder="Enter a value to search…" aria-label="Search value" className="flex-1" />
         <Button type="submit"><Search />Search</Button>
@@ -186,7 +186,7 @@ function SuperAdminDashboard() {
             <h3 className="mb-3 text-sm">System status</h3>
             <RadioGroup value={lv} onValueChange={(v) => setLevel(v as StatusLevel)} className="mb-3">
               {[["operational", "Operational"], ["degraded", "Degraded or maintenance"], ["outage", "Outage"]].map(([v, l]) => (
-                <div key={v} className="flex items-center gap-2"><RadioGroupItem id={`st-${v}`} value={v} /><Label htmlFor={`st-${v}`}>{l}</Label></div>
+                <div key={v} className="flex items-center gap-2"><RadioGroupItem id={`st-${v}`} value={v!} /><Label htmlFor={`st-${v}`}>{l}</Label></div>
               ))}
             </RadioGroup>
             <Label htmlFor="st-msg" className="mb-1 block text-xs text-muted-foreground">Message shown to all companies</Label>

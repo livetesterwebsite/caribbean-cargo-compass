@@ -1,5 +1,6 @@
 import { delay } from "./_client";
-import { companies, activity, calendarEvents } from "@/mocks/data";
+import { companies, type Company, activity, calendarEvents } from "@/mocks/data";
+export type { Company };
 export type StatusLevel = "operational" | "degraded" | "outage";
 let systemStatus = { level: "degraded" as StatusLevel, message: "Scheduled maintenance Sunday 2:00–4:00 AM EST. WhatsApp alerts may be delayed." };
 export const getSystemStatus = () => delay(systemStatus, 150);

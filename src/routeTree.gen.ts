@@ -12,9 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppSplatRouteImport } from './routes/_app.$'
+import { Route as AppCompaniesRouteImport } from './routes/_app.companies'
+import { Route as AppCustomersRouteImport } from './routes/_app.customers'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as AppPortsRouteImport } from './routes/_app.ports'
 import { Route as AppOrdersIndexRouteImport } from './routes/_app.orders.index'
 import { Route as AppOrdersIdRouteImport } from './routes/_app.orders.$id'
+import { Route as AppPaymentsIndexRouteImport } from './routes/_app.payments.index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,9 +34,24 @@ const AppSplatRoute = AppSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCompaniesRoute = AppCompaniesRouteImport.update({
+  id: '/companies',
+  path: '/companies',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCustomersRoute = AppCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPortsRoute = AppPortsRouteImport.update({
+  id: '/ports',
+  path: '/ports',
   getParentRoute: () => AppRoute,
 } as any)
 const AppOrdersIndexRoute = AppOrdersIndexRouteImport.update({
@@ -45,43 +64,82 @@ const AppOrdersIdRoute = AppOrdersIdRouteImport.update({
   path: '/orders/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPaymentsIndexRoute = AppPaymentsIndexRouteImport.update({
+  id: '/payments/',
+  path: '/payments/',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof AppSplatRoute
+  '/companies': typeof AppCompaniesRoute
+  '/customers': typeof AppCustomersRoute
   '/dashboard': typeof AppDashboardRoute
+  '/ports': typeof AppPortsRoute
   '/orders/$id': typeof AppOrdersIdRoute
   '/orders/': typeof AppOrdersIndexRoute
+  '/payments/': typeof AppPaymentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof AppSplatRoute
+  '/companies': typeof AppCompaniesRoute
+  '/customers': typeof AppCustomersRoute
   '/dashboard': typeof AppDashboardRoute
+  '/ports': typeof AppPortsRoute
   '/orders/$id': typeof AppOrdersIdRoute
   '/orders': typeof AppOrdersIndexRoute
+  '/payments': typeof AppPaymentsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/_app/$': typeof AppSplatRoute
+  '/_app/companies': typeof AppCompaniesRoute
+  '/_app/customers': typeof AppCustomersRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/ports': typeof AppPortsRoute
   '/_app/orders/$id': typeof AppOrdersIdRoute
   '/_app/orders/': typeof AppOrdersIndexRoute
+  '/_app/payments/': typeof AppPaymentsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$' | '/dashboard' | '/orders/$id' | '/orders/'
+  fullPaths:
+    | '/'
+    | '/$'
+    | '/companies'
+    | '/customers'
+    | '/dashboard'
+    | '/ports'
+    | '/orders/$id'
+    | '/orders/'
+    | '/payments/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/dashboard' | '/orders/$id' | '/orders'
+  to:
+    | '/'
+    | '/$'
+    | '/companies'
+    | '/customers'
+    | '/dashboard'
+    | '/ports'
+    | '/orders/$id'
+    | '/orders'
+    | '/payments'
   id:
     | '__root__'
     | '/'
     | '/_app'
     | '/_app/$'
+    | '/_app/companies'
+    | '/_app/customers'
     | '/_app/dashboard'
+    | '/_app/ports'
     | '/_app/orders/$id'
     | '/_app/orders/'
+    | '/_app/payments/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -112,11 +170,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSplatRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/companies': {
+      id: '/_app/companies'
+      path: '/companies'
+      fullPath: '/companies'
+      preLoaderRoute: typeof AppCompaniesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/customers': {
+      id: '/_app/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof AppCustomersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/ports': {
+      id: '/_app/ports'
+      path: '/ports'
+      fullPath: '/ports'
+      preLoaderRoute: typeof AppPortsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/orders/': {
@@ -133,21 +212,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrdersIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/payments/': {
+      id: '/_app/payments/'
+      path: '/payments'
+      fullPath: '/payments/'
+      preLoaderRoute: typeof AppPaymentsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppSplatRoute: typeof AppSplatRoute
+  AppCompaniesRoute: typeof AppCompaniesRoute
+  AppCustomersRoute: typeof AppCustomersRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppPortsRoute: typeof AppPortsRoute
   AppOrdersIdRoute: typeof AppOrdersIdRoute
   AppOrdersIndexRoute: typeof AppOrdersIndexRoute
+  AppPaymentsIndexRoute: typeof AppPaymentsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppSplatRoute: AppSplatRoute,
+  AppCompaniesRoute: AppCompaniesRoute,
+  AppCustomersRoute: AppCustomersRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppPortsRoute: AppPortsRoute,
   AppOrdersIdRoute: AppOrdersIdRoute,
   AppOrdersIndexRoute: AppOrdersIndexRoute,
+  AppPaymentsIndexRoute: AppPaymentsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

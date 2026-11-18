@@ -16,9 +16,19 @@ import { Route as AppCompaniesRouteImport } from './routes/_app.companies'
 import { Route as AppCustomersRouteImport } from './routes/_app.customers'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppPortsRouteImport } from './routes/_app.ports'
+import { Route as AppDeliveriesIndexRouteImport } from './routes/_app.deliveries.index'
+import { Route as AppDeliveriesNewRouteImport } from './routes/_app.deliveries.new'
+import { Route as AppManifestContainersRouteImport } from './routes/_app.manifest.containers'
+import { Route as AppManifestDigitalRouteImport } from './routes/_app.manifest.digital'
+import { Route as AppManifestPrepareRouteImport } from './routes/_app.manifest.prepare'
+import { Route as AppManifestRawRouteImport } from './routes/_app.manifest.raw'
 import { Route as AppOrdersIndexRouteImport } from './routes/_app.orders.index'
 import { Route as AppOrdersIdRouteImport } from './routes/_app.orders.$id'
 import { Route as AppPaymentsIndexRouteImport } from './routes/_app.payments.index'
+import { Route as AppWarehouseReceiptRouteImport } from './routes/_app.warehouse.receipt'
+import { Route as AppWarehouseReceiptsRouteImport } from './routes/_app.warehouse.receipts'
+import { Route as AppWarehouseTalliesRouteImport } from './routes/_app.warehouse.tallies'
+import { Route as AppWarehouseTallyRouteImport } from './routes/_app.warehouse.tally'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -54,6 +64,36 @@ const AppPortsRoute = AppPortsRouteImport.update({
   path: '/ports',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDeliveriesIndexRoute = AppDeliveriesIndexRouteImport.update({
+  id: '/deliveries/',
+  path: '/deliveries/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDeliveriesNewRoute = AppDeliveriesNewRouteImport.update({
+  id: '/deliveries/new',
+  path: '/deliveries/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppManifestContainersRoute = AppManifestContainersRouteImport.update({
+  id: '/manifest/containers',
+  path: '/manifest/containers',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppManifestDigitalRoute = AppManifestDigitalRouteImport.update({
+  id: '/manifest/digital',
+  path: '/manifest/digital',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppManifestPrepareRoute = AppManifestPrepareRouteImport.update({
+  id: '/manifest/prepare',
+  path: '/manifest/prepare',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppManifestRawRoute = AppManifestRawRouteImport.update({
+  id: '/manifest/raw',
+  path: '/manifest/raw',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppOrdersIndexRoute = AppOrdersIndexRouteImport.update({
   id: '/orders/',
   path: '/orders/',
@@ -69,6 +109,26 @@ const AppPaymentsIndexRoute = AppPaymentsIndexRouteImport.update({
   path: '/payments/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppWarehouseReceiptRoute = AppWarehouseReceiptRouteImport.update({
+  id: '/warehouse/receipt',
+  path: '/warehouse/receipt',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWarehouseReceiptsRoute = AppWarehouseReceiptsRouteImport.update({
+  id: '/warehouse/receipts',
+  path: '/warehouse/receipts',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWarehouseTalliesRoute = AppWarehouseTalliesRouteImport.update({
+  id: '/warehouse/tallies',
+  path: '/warehouse/tallies',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWarehouseTallyRoute = AppWarehouseTallyRouteImport.update({
+  id: '/warehouse/tally',
+  path: '/warehouse/tally',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -77,7 +137,17 @@ export interface FileRoutesByFullPath {
   '/customers': typeof AppCustomersRoute
   '/dashboard': typeof AppDashboardRoute
   '/ports': typeof AppPortsRoute
+  '/deliveries/new': typeof AppDeliveriesNewRoute
+  '/manifest/containers': typeof AppManifestContainersRoute
+  '/manifest/digital': typeof AppManifestDigitalRoute
+  '/manifest/prepare': typeof AppManifestPrepareRoute
+  '/manifest/raw': typeof AppManifestRawRoute
   '/orders/$id': typeof AppOrdersIdRoute
+  '/warehouse/receipt': typeof AppWarehouseReceiptRoute
+  '/warehouse/receipts': typeof AppWarehouseReceiptsRoute
+  '/warehouse/tallies': typeof AppWarehouseTalliesRoute
+  '/warehouse/tally': typeof AppWarehouseTallyRoute
+  '/deliveries/': typeof AppDeliveriesIndexRoute
   '/orders/': typeof AppOrdersIndexRoute
   '/payments/': typeof AppPaymentsIndexRoute
 }
@@ -88,7 +158,17 @@ export interface FileRoutesByTo {
   '/customers': typeof AppCustomersRoute
   '/dashboard': typeof AppDashboardRoute
   '/ports': typeof AppPortsRoute
+  '/deliveries/new': typeof AppDeliveriesNewRoute
+  '/manifest/containers': typeof AppManifestContainersRoute
+  '/manifest/digital': typeof AppManifestDigitalRoute
+  '/manifest/prepare': typeof AppManifestPrepareRoute
+  '/manifest/raw': typeof AppManifestRawRoute
   '/orders/$id': typeof AppOrdersIdRoute
+  '/warehouse/receipt': typeof AppWarehouseReceiptRoute
+  '/warehouse/receipts': typeof AppWarehouseReceiptsRoute
+  '/warehouse/tallies': typeof AppWarehouseTalliesRoute
+  '/warehouse/tally': typeof AppWarehouseTallyRoute
+  '/deliveries': typeof AppDeliveriesIndexRoute
   '/orders': typeof AppOrdersIndexRoute
   '/payments': typeof AppPaymentsIndexRoute
 }
@@ -101,7 +181,17 @@ export interface FileRoutesById {
   '/_app/customers': typeof AppCustomersRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/ports': typeof AppPortsRoute
+  '/_app/deliveries/new': typeof AppDeliveriesNewRoute
+  '/_app/manifest/containers': typeof AppManifestContainersRoute
+  '/_app/manifest/digital': typeof AppManifestDigitalRoute
+  '/_app/manifest/prepare': typeof AppManifestPrepareRoute
+  '/_app/manifest/raw': typeof AppManifestRawRoute
   '/_app/orders/$id': typeof AppOrdersIdRoute
+  '/_app/warehouse/receipt': typeof AppWarehouseReceiptRoute
+  '/_app/warehouse/receipts': typeof AppWarehouseReceiptsRoute
+  '/_app/warehouse/tallies': typeof AppWarehouseTalliesRoute
+  '/_app/warehouse/tally': typeof AppWarehouseTallyRoute
+  '/_app/deliveries/': typeof AppDeliveriesIndexRoute
   '/_app/orders/': typeof AppOrdersIndexRoute
   '/_app/payments/': typeof AppPaymentsIndexRoute
 }
@@ -114,7 +204,17 @@ export interface FileRouteTypes {
     | '/customers'
     | '/dashboard'
     | '/ports'
+    | '/deliveries/new'
+    | '/manifest/containers'
+    | '/manifest/digital'
+    | '/manifest/prepare'
+    | '/manifest/raw'
     | '/orders/$id'
+    | '/warehouse/receipt'
+    | '/warehouse/receipts'
+    | '/warehouse/tallies'
+    | '/warehouse/tally'
+    | '/deliveries/'
     | '/orders/'
     | '/payments/'
   fileRoutesByTo: FileRoutesByTo
@@ -125,7 +225,17 @@ export interface FileRouteTypes {
     | '/customers'
     | '/dashboard'
     | '/ports'
+    | '/deliveries/new'
+    | '/manifest/containers'
+    | '/manifest/digital'
+    | '/manifest/prepare'
+    | '/manifest/raw'
     | '/orders/$id'
+    | '/warehouse/receipt'
+    | '/warehouse/receipts'
+    | '/warehouse/tallies'
+    | '/warehouse/tally'
+    | '/deliveries'
     | '/orders'
     | '/payments'
   id:
@@ -137,7 +247,17 @@ export interface FileRouteTypes {
     | '/_app/customers'
     | '/_app/dashboard'
     | '/_app/ports'
+    | '/_app/deliveries/new'
+    | '/_app/manifest/containers'
+    | '/_app/manifest/digital'
+    | '/_app/manifest/prepare'
+    | '/_app/manifest/raw'
     | '/_app/orders/$id'
+    | '/_app/warehouse/receipt'
+    | '/_app/warehouse/receipts'
+    | '/_app/warehouse/tallies'
+    | '/_app/warehouse/tally'
+    | '/_app/deliveries/'
     | '/_app/orders/'
     | '/_app/payments/'
   fileRoutesById: FileRoutesById
@@ -198,6 +318,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPortsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/deliveries/': {
+      id: '/_app/deliveries/'
+      path: '/deliveries'
+      fullPath: '/deliveries/'
+      preLoaderRoute: typeof AppDeliveriesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/deliveries/new': {
+      id: '/_app/deliveries/new'
+      path: '/deliveries/new'
+      fullPath: '/deliveries/new'
+      preLoaderRoute: typeof AppDeliveriesNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/manifest/containers': {
+      id: '/_app/manifest/containers'
+      path: '/manifest/containers'
+      fullPath: '/manifest/containers'
+      preLoaderRoute: typeof AppManifestContainersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/manifest/digital': {
+      id: '/_app/manifest/digital'
+      path: '/manifest/digital'
+      fullPath: '/manifest/digital'
+      preLoaderRoute: typeof AppManifestDigitalRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/manifest/prepare': {
+      id: '/_app/manifest/prepare'
+      path: '/manifest/prepare'
+      fullPath: '/manifest/prepare'
+      preLoaderRoute: typeof AppManifestPrepareRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/manifest/raw': {
+      id: '/_app/manifest/raw'
+      path: '/manifest/raw'
+      fullPath: '/manifest/raw'
+      preLoaderRoute: typeof AppManifestRawRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/orders/': {
       id: '/_app/orders/'
       path: '/orders'
@@ -219,6 +381,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPaymentsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/warehouse/receipt': {
+      id: '/_app/warehouse/receipt'
+      path: '/warehouse/receipt'
+      fullPath: '/warehouse/receipt'
+      preLoaderRoute: typeof AppWarehouseReceiptRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/warehouse/receipts': {
+      id: '/_app/warehouse/receipts'
+      path: '/warehouse/receipts'
+      fullPath: '/warehouse/receipts'
+      preLoaderRoute: typeof AppWarehouseReceiptsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/warehouse/tallies': {
+      id: '/_app/warehouse/tallies'
+      path: '/warehouse/tallies'
+      fullPath: '/warehouse/tallies'
+      preLoaderRoute: typeof AppWarehouseTalliesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/warehouse/tally': {
+      id: '/_app/warehouse/tally'
+      path: '/warehouse/tally'
+      fullPath: '/warehouse/tally'
+      preLoaderRoute: typeof AppWarehouseTallyRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -228,7 +418,17 @@ interface AppRouteChildren {
   AppCustomersRoute: typeof AppCustomersRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppPortsRoute: typeof AppPortsRoute
+  AppDeliveriesNewRoute: typeof AppDeliveriesNewRoute
+  AppManifestContainersRoute: typeof AppManifestContainersRoute
+  AppManifestDigitalRoute: typeof AppManifestDigitalRoute
+  AppManifestPrepareRoute: typeof AppManifestPrepareRoute
+  AppManifestRawRoute: typeof AppManifestRawRoute
   AppOrdersIdRoute: typeof AppOrdersIdRoute
+  AppWarehouseReceiptRoute: typeof AppWarehouseReceiptRoute
+  AppWarehouseReceiptsRoute: typeof AppWarehouseReceiptsRoute
+  AppWarehouseTalliesRoute: typeof AppWarehouseTalliesRoute
+  AppWarehouseTallyRoute: typeof AppWarehouseTallyRoute
+  AppDeliveriesIndexRoute: typeof AppDeliveriesIndexRoute
   AppOrdersIndexRoute: typeof AppOrdersIndexRoute
   AppPaymentsIndexRoute: typeof AppPaymentsIndexRoute
 }
@@ -239,7 +439,17 @@ const AppRouteChildren: AppRouteChildren = {
   AppCustomersRoute: AppCustomersRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppPortsRoute: AppPortsRoute,
+  AppDeliveriesNewRoute: AppDeliveriesNewRoute,
+  AppManifestContainersRoute: AppManifestContainersRoute,
+  AppManifestDigitalRoute: AppManifestDigitalRoute,
+  AppManifestPrepareRoute: AppManifestPrepareRoute,
+  AppManifestRawRoute: AppManifestRawRoute,
   AppOrdersIdRoute: AppOrdersIdRoute,
+  AppWarehouseReceiptRoute: AppWarehouseReceiptRoute,
+  AppWarehouseReceiptsRoute: AppWarehouseReceiptsRoute,
+  AppWarehouseTalliesRoute: AppWarehouseTalliesRoute,
+  AppWarehouseTallyRoute: AppWarehouseTallyRoute,
+  AppDeliveriesIndexRoute: AppDeliveriesIndexRoute,
   AppOrdersIndexRoute: AppOrdersIndexRoute,
   AppPaymentsIndexRoute: AppPaymentsIndexRoute,
 }

@@ -32,3 +32,4 @@ use the editor.
 ## Prototype conventions
 - Operations demo data lives in session-only API modules alongside existing mocks; do not imply durable storage or live integrations.
 - Reuse shared operations screens across explicit menu routes so creation forms and lists share one query cache and workflow.
+- AI label reading runs only in server functions (src/lib/*.functions.ts) via @lovable.dev/ai-gateway; account matching/flags are deterministic code against mock customers so the model only extracts text.

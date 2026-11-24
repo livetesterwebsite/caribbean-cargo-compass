@@ -3,3 +3,4 @@
 - [x] Warehouse receipt and tally forms and lists
 - [x] Container preparation, container list, raw and digital manifests
 - [x] Verify new flows, existing routing tests, and mobile layout
+- [x] Collect Payment and Track Shipment pages

@@ -24,6 +24,7 @@ import { Route as AppManifestContainersRouteImport } from './routes/_app.manifes
 import { Route as AppManifestDigitalRouteImport } from './routes/_app.manifest.digital'
 import { Route as AppManifestPrepareRouteImport } from './routes/_app.manifest.prepare'
 import { Route as AppManifestRawRouteImport } from './routes/_app.manifest.raw'
+import { Route as AppMyDocumentsRouteImport } from './routes/_app.my.documents'
 import { Route as AppMyShipmentsRouteImport } from './routes/_app.my.shipments'
 import { Route as AppOrdersIndexRouteImport } from './routes/_app.orders.index'
 import { Route as AppOrdersIdRouteImport } from './routes/_app.orders.$id'
@@ -109,6 +110,11 @@ const AppManifestRawRoute = AppManifestRawRouteImport.update({
   path: '/manifest/raw',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMyDocumentsRoute = AppMyDocumentsRouteImport.update({
+  id: '/my/documents',
+  path: '/my/documents',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMyShipmentsRoute = AppMyShipmentsRouteImport.update({
   id: '/my/shipments',
   path: '/my/shipments',
@@ -174,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/manifest/digital': typeof AppManifestDigitalRoute
   '/manifest/prepare': typeof AppManifestPrepareRoute
   '/manifest/raw': typeof AppManifestRawRoute
+  '/my/documents': typeof AppMyDocumentsRoute
   '/my/shipments': typeof AppMyShipmentsRoute
   '/orders/$id': typeof AppOrdersIdRoute
   '/payments/collect': typeof AppPaymentsCollectRoute
@@ -200,6 +207,7 @@ export interface FileRoutesByTo {
   '/manifest/digital': typeof AppManifestDigitalRoute
   '/manifest/prepare': typeof AppManifestPrepareRoute
   '/manifest/raw': typeof AppManifestRawRoute
+  '/my/documents': typeof AppMyDocumentsRoute
   '/my/shipments': typeof AppMyShipmentsRoute
   '/orders/$id': typeof AppOrdersIdRoute
   '/payments/collect': typeof AppPaymentsCollectRoute
@@ -228,6 +236,7 @@ export interface FileRoutesById {
   '/_app/manifest/digital': typeof AppManifestDigitalRoute
   '/_app/manifest/prepare': typeof AppManifestPrepareRoute
   '/_app/manifest/raw': typeof AppManifestRawRoute
+  '/_app/my/documents': typeof AppMyDocumentsRoute
   '/_app/my/shipments': typeof AppMyShipmentsRoute
   '/_app/orders/$id': typeof AppOrdersIdRoute
   '/_app/payments/collect': typeof AppPaymentsCollectRoute
@@ -256,6 +265,7 @@ export interface FileRouteTypes {
     | '/manifest/digital'
     | '/manifest/prepare'
     | '/manifest/raw'
+    | '/my/documents'
     | '/my/shipments'
     | '/orders/$id'
     | '/payments/collect'
@@ -282,6 +292,7 @@ export interface FileRouteTypes {
     | '/manifest/digital'
     | '/manifest/prepare'
     | '/manifest/raw'
+    | '/my/documents'
     | '/my/shipments'
     | '/orders/$id'
     | '/payments/collect'
@@ -309,6 +320,7 @@ export interface FileRouteTypes {
     | '/_app/manifest/digital'
     | '/_app/manifest/prepare'
     | '/_app/manifest/raw'
+    | '/_app/my/documents'
     | '/_app/my/shipments'
     | '/_app/orders/$id'
     | '/_app/payments/collect'
@@ -434,6 +446,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppManifestRawRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/my/documents': {
+      id: '/_app/my/documents'
+      path: '/my/documents'
+      fullPath: '/my/documents'
+      preLoaderRoute: typeof AppMyDocumentsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/my/shipments': {
       id: '/_app/my/shipments'
       path: '/my/shipments'
@@ -520,6 +539,7 @@ interface AppRouteChildren {
   AppManifestDigitalRoute: typeof AppManifestDigitalRoute
   AppManifestPrepareRoute: typeof AppManifestPrepareRoute
   AppManifestRawRoute: typeof AppManifestRawRoute
+  AppMyDocumentsRoute: typeof AppMyDocumentsRoute
   AppMyShipmentsRoute: typeof AppMyShipmentsRoute
   AppOrdersIdRoute: typeof AppOrdersIdRoute
   AppPaymentsCollectRoute: typeof AppPaymentsCollectRoute
@@ -546,6 +566,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppManifestDigitalRoute: AppManifestDigitalRoute,
   AppManifestPrepareRoute: AppManifestPrepareRoute,
   AppManifestRawRoute: AppManifestRawRoute,
+  AppMyDocumentsRoute: AppMyDocumentsRoute,
   AppMyShipmentsRoute: AppMyShipmentsRoute,
   AppOrdersIdRoute: AppOrdersIdRoute,
   AppPaymentsCollectRoute: AppPaymentsCollectRoute,

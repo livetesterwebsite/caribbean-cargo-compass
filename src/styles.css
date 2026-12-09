@@ -65,6 +65,8 @@
   --color-brand-orange: var(--brand-orange);
   --color-brand-orange-tint: var(--brand-orange-tint);
   --color-on-warning: var(--on-warning);
+  --color-signature-pad: var(--signature-pad);
+  --color-signature-ink: var(--signature-ink);
   --shadow-card: var(--shadow-soft);
 }
 
@@ -92,6 +94,8 @@
   --brand-orange: oklch(0.6 0.17 50);
   --brand-orange-tint: oklch(0.95 0.04 55);
   --on-warning: oklch(0.25 0.01 255);
+  --signature-pad: oklch(1 0 0);
+  --signature-ink: oklch(0.25 0.01 255);
   --shadow-soft: 0 1px 2px oklch(0.2 0.02 255 / 6%), 0 4px 16px -4px oklch(0.2 0.02 255 / 10%);
 
   --background: oklch(0.97 0.005 255);

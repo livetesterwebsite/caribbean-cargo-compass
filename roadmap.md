@@ -4,3 +4,4 @@
 - [x] Container preparation, container list, raw and digital manifests
 - [x] Verify new flows, existing routing tests, and mobile layout
 - [x] Collect Payment and Track Shipment pages
+- [x] Customer Documents page with PDF downloads and drawn signatures

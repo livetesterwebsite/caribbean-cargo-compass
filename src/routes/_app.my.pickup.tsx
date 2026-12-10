@@ -20,6 +20,8 @@ import { pageHead } from "@/lib/page-head";
 
 export const Route = createFileRoute("/_app/my/pickup")({ head: () => pageHead("Request a Pickup", "Request a cargo pickup from your US address to the Caribbean, with recipient details and photos."), component: PickupPage });
 const defaults: PickupInput = { date: "", startTime: "09:00", endTime: "12:00", address: "1840 NW 7th Ave", address2: "", city: "Miami", state: "FL", zip: "33136", phone: PORTAL_CUSTOMER.phone, instructions: "", recipient: "", recipientPhone: "", recipientAddress: "", recipientCity: "", port: "Georgetown", deliveryType: "Door to Port", serviceType: "Ocean", items: [{ qty: 1, commodity: "", weight: 0 }], photos: [] };
+// Start from the default address and phone saved on the Profile page.
+const savedDefaults = (): PickupInput => ({ ...defaults, ...pickupAddresses[0], phone: PORTAL_CUSTOMER.phone });
 
 function PickupPage() {
   const cache = useQueryClient();
@@ -29,7 +31,7 @@ function PickupPage() {
   const [readingPhotos, setReadingPhotos] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const requestId = useRef("");
-  const form = useForm<PickupInput>({ resolver: zodResolver(pickupSchema), defaultValues: defaults, mode: "onBlur" });
+  const form = useForm<PickupInput>({ resolver: zodResolver(pickupSchema), defaultValues: savedDefaults(), mode: "onBlur" });
   const { register, watch, setValue, handleSubmit, control, formState: { errors } } = form;
   const lines = useFieldArray({ control, name: "items" });
   const values = watch();
@@ -69,7 +71,7 @@ function PickupPage() {
       <p className="mt-3 text-sm text-muted-foreground">Your preferred pickup window has been requested. Scheduling is awaiting confirmation.</p>
       <dl className="my-6 grid gap-4 text-sm sm:grid-cols-2"><div><dt className="text-muted-foreground">Requested pickup</dt><dd>{confirmed.pickupDetails?.date} · {confirmed.pickupDetails?.startTime}–{confirmed.pickupDetails?.endTime}</dd></div><div><dt className="text-muted-foreground">Pickup address</dt><dd>{confirmed.pickupDetails?.address}, {confirmed.city}, {confirmed.state} {confirmed.pickupDetails?.zip}</dd></div><div><dt className="text-muted-foreground">Recipient</dt><dd>{confirmed.consignee} · {confirmed.port}</dd></div><div><dt className="text-muted-foreground">Cargo</dt><dd>{confirmed.items.reduce((sum, item) => sum + item.qty, 0)} pieces · {confirmed.pickupDetails?.photos.length ?? 0} photos</dd></div></dl>
       <p className="mb-5 text-xs text-muted-foreground">Demo request · available for this session only. Charges are awaiting a quote.</p>
-      <div className="flex flex-wrap gap-3"><Button asChild><Link to="/my/shipments"><Package />My Shipments</Link></Button><Button variant="outline" onClick={() => { form.reset(defaults); setValue("date", today); requestId.current = crypto.randomUUID(); save.reset(); setConfirmed(null); }}>Request another pickup</Button></div>
+      <div className="flex flex-wrap gap-3"><Button asChild><Link to="/my/shipments"><Package />My Shipments</Link></Button><Button variant="outline" onClick={() => { form.reset(savedDefaults()); setValue("date", today); requestId.current = crypto.randomUUID(); save.reset(); setConfirmed(null); }}>Request another pickup</Button></div>
     </div>
   </>;
   return <form noValidate className="mx-auto max-w-5xl space-y-4 pb-8" onSubmit={handleSubmit(data => {

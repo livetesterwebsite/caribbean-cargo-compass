@@ -45,9 +45,9 @@ function OrderPage() {
   const { data: order, isLoading } = useQuery({ queryKey: ["order", id], queryFn: () => getOrder(id), enabled: !isNew });
   if (!isNew && isLoading) return <div className="space-y-4"><Skeleton className="h-16" /><Skeleton className="h-64" /><Skeleton className="h-64" /></div>;
   const defaults: FormValues = {
-    pickDate: TODAY, startTime: "09:00", endTime: "12:00", instructions: "", shipper: order?.shipper ?? "", sAddr1: order ? "1450 NW 79th St" : "", sAddr2: "", sCity: order?.city ?? "",
-    sState: order?.state ?? "", sZip: order ? "33147" : "", sCountry: "USA", sCc: "+1", sPhone: order?.shipperPhone.replace("+1 ", "") ?? "", sAlt: "", sEmail: "",
-    consignee: order?.consignee ?? "", cAddr1: order ? "24 Main Street" : "", cAddr2: "", cCity: order?.port ?? "", cState: "", cZip: "", cCountry: PORTS.find((p) => p.name === order?.port)?.country ?? "Guyana",
+    pickDate: order?.pickupDetails?.date ?? TODAY, startTime: order?.pickupDetails?.startTime ?? "09:00", endTime: order?.pickupDetails?.endTime ?? "12:00", instructions: order?.pickupDetails?.instructions ?? "", shipper: order?.shipper ?? "", sAddr1: order?.pickupDetails?.address ?? (order ? "1450 NW 79th St" : ""), sAddr2: order?.pickupDetails?.address2 ?? "", sCity: order?.city ?? "",
+    sState: order?.state ?? "", sZip: order?.pickupDetails?.zip ?? (order ? "33147" : ""), sCountry: "USA", sCc: "+1", sPhone: order?.shipperPhone.replace("+1 ", "") ?? "", sAlt: "", sEmail: "",
+    consignee: order?.consignee ?? "", cAddr1: order?.pickupDetails?.recipientAddress ?? (order ? "24 Main Street" : ""), cAddr2: "", cCity: order?.pickupDetails?.recipientCity ?? order?.port ?? "", cState: "", cZip: "", cCountry: PORTS.find((p) => p.name === order?.port)?.country ?? "Guyana",
     cCc: "+592", cPhone: order?.consigneePhone.split(" ").slice(1).join(" ") ?? "", whatsapp: true, cAlt: "", cEmail: "", port: order?.port ?? "", agent: order?.agent ?? "",
     deliveryType: order?.deliveryType ?? "Door to Door", serviceType: order?.serviceType ?? "Ocean",
     items: order?.items ?? [{ qty: 1, commodity: "", weight: 0, cubicFeet: 0, amount: 0 }],

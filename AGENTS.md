@@ -34,3 +34,4 @@ use the editor.
 - Reuse shared operations screens across explicit menu routes so creation forms and lists share one query cache and workflow.
 - AI label reading runs only in server functions (src/lib/*.functions.ts) via @lovable.dev/ai-gateway; account matching/flags are deterministic code against mock customers so the model only extracts text.
 - Customer demo payments use the shared order/payment mocks through a dedicated API module that validates ownership and balances before updating both; the UI never collects real card details because no payment provider is connected.
+- Customer pickup requests validate in a dedicated session-only API and create shared Pending orders under the fixed portal identity; retain pickup details and photos on the order so customer and staff views use the same record.

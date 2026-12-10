@@ -7,3 +7,5 @@
 - [x] Customer Documents page with PDF downloads and drawn signatures
 - [ ] Customer Invoices & Payments with demo Pay Now, receipt downloads and shared balance updates
 - [ ] Verify customer payment rules and desktop/mobile payment flow
+- [x] Customer Request a Pickup with address selection, cargo photos and shared order creation
+- [x] Verify pickup validation and desktop/mobile submission flow

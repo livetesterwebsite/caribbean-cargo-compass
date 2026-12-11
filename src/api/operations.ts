@@ -1,4 +1,5 @@
 import { delay } from "./_client";
+import { isOpen, sailings } from "./sailings";
 import { logStatus } from "./orders";
 import { orders, PORTS, type Order } from "@/mocks/data";
 
@@ -7,7 +8,7 @@ export interface ReceiptPackage { trackingNumber: string; description: string; l
 export interface Receipt { id: string; orderId?: string; bol?: string; shipper: string; shipperPhone: string; consignee: string; consigneePhone: string; destinationPort: string; portOfLoading: string; hazardous: boolean; date: string; location: string; packages: ReceiptPackage[]; pieces: number; weight: number; notes: string; status: "Received" | "Tallied" | "Transferred" }
 export type NewReceiptInput = Omit<Receipt, "id" | "orderId" | "bol" | "pieces" | "weight" | "status">;
 export interface Tally { id: string; receiptId: string; bol: string | null; date: string; expected: number; counted: number; condition: "Good" | "Damaged"; notes: string; history?: { date: string; counted: number; condition: "Good" | "Damaged"; notes: string }[] }
-export interface Container { id: string; number: string; port: string; vessel: string; etd: string; eta: string; seal: string; status: "Draft" | "Shipped"; orderIds: string[] }
+export interface Container { id: string; number: string; port: string; vessel: string; etd: string; eta: string; seal: string; status: "Draft" | "Shipped" | "Arrived"; orderIds: string[]; sailingId?: string }
 export const piecesOf = (order: Order) => order.items.reduce((sum, item) => sum + item.qty, 0);
 export const weightOf = (order: Order) => order.items.reduce((sum, item) => sum + item.weight * item.qty, 0);
 export const volumeOf = (order: Order) => order.items.reduce((sum, item) => sum + item.cubicFeet * item.qty, 0);
@@ -130,7 +131,11 @@ export function transferReceiptToBOL(receiptId: string) {
   receipt.status = "Transferred";
   return delay(order);
 }
-export function prepareContainer(input: Omit<Container, "id" | "status">) {
+export function prepareContainer(request: Omit<Container, "id" | "status">) {
+  const sailing = sailings.find(s => s.id === request.sailingId);
+  if (request.sailingId && (!sailing || sailing.port !== request.port)) throw new Error("Select a sailing for this destination.");
+  if (sailing && !isOpen(sailing)) throw new Error("This sailing is past its cargo cut-off.");
+  const input = sailing ? { ...request, vessel: `${sailing.vessel} ${sailing.voyage}`, etd: sailing.etd, eta: sailing.eta } : request;
   const cargo = input.orderIds.map(id => orders.find(o => o.id === id));
   if (!cargo.length || cargo.some(o => !o || o.status !== "In Warehouse" || o.port !== input.port || o.container)) throw new Error("Select unassigned warehouse cargo for the destination port.");
   if (containers.some(c => c.number.toUpperCase() === input.number.toUpperCase())) throw new Error("This container number is already in use.");
@@ -143,8 +148,16 @@ export function prepareContainer(input: Omit<Container, "id" | "status">) {
 export function shipContainer(id: string) {
   const container = containers.find(c => c.id === id);
   if (!container) throw new Error("Container not found.");
+  if (container.status !== "Draft") throw new Error("Only a draft container can be shipped.");
   if (!container.orderIds.some(isActive)) throw new Error("This container has no active BOLs.");
   container.status = "Shipped";
   orders.filter(o => container.orderIds.includes(o.id) && o.status !== "Cancelled").forEach(o => { logStatus(o, "Shipped"); });
+  return delay(container);
+}
+export function arriveContainer(id: string) {
+  const container = containers.find(c => c.id === id);
+  if (!container || container.status !== "Shipped") throw new Error("Only a shipped container can arrive.");
+  container.status = "Arrived";
+  orders.filter(o => container.orderIds.includes(o.id) && o.status === "Shipped").forEach(o => logStatus(o, "Arrived"));
   return delay(container);
 }

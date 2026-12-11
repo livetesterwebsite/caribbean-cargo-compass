@@ -33,6 +33,7 @@ export interface Order {
   shipper: string; shipperPhone: string; city: string; state: string; consignee: string; consigneePhone: string;
   port: string; agent: string | null; container: string | null; deliveryType: string; serviceType: "Ocean" | "Air";
   items: OrderItem[]; freight: number; pickup: number; handling: number; insurance: number; discount: number; paid: number;
+  history?: { status: OrderStatus; at: string; user: string; note?: string }[]; photos?: { name: string; dataUrl: string }[];
   warehouseReceiptId?: string; portOfLoading?: string; hazardous?: boolean; warehouseNotes?: string;
   pickupDetails?: { date: string; startTime: string; endTime: string; address: string; address2: string; zip: string; instructions: string; recipientAddress: string; recipientCity: string; photos: { name: string; dataUrl: string }[] };
 }

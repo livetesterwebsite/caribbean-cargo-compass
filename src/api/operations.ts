@@ -2,7 +2,6 @@ import { delay } from "./_client";
 import { orders, PORTS, type Order } from "@/mocks/data";
 
 // Session-only demo records, matching the other prototype API modules.
-export interface Delivery { id: string; orderId: string; bol: string; consignee: string; port: string; address: string; date: string; driver: string; status: "Scheduled" | "Delivered" }
 export interface ReceiptPackage { trackingNumber: string; description: string; lengthIn: number; widthIn: number; heightIn: number; grossWeightLb: number }
 export interface Receipt { id: string; orderId?: string; bol?: string; shipper: string; shipperPhone: string; consignee: string; consigneePhone: string; destinationPort: string; portOfLoading: string; hazardous: boolean; date: string; location: string; packages: ReceiptPackage[]; pieces: number; weight: number; notes: string; status: "Received" | "Tallied" | "Transferred" }
 export type NewReceiptInput = Omit<Receipt, "id" | "orderId" | "bol" | "pieces" | "weight" | "status">;
@@ -12,7 +11,6 @@ export const piecesOf = (order: Order) => order.items.reduce((sum, item) => sum 
 export const weightOf = (order: Order) => order.items.reduce((sum, item) => sum + item.weight * item.qty, 0);
 export const volumeOf = (order: Order) => order.items.reduce((sum, item) => sum + item.cubicFeet * item.qty, 0);
 
-const deliveries: Delivery[] = orders.filter(o => o.status === "Arrived" || o.status === "Delivered").slice(0, 16).map((o, i) => ({ id: `DLV-${301 + i}`, orderId: o.id, bol: o.bol, consignee: o.consignee, port: o.port, address: `${20 + i} Main Street, ${o.port}`, date: "2026-11-18", driver: ["Andre Williams", "Kezia Singh"][i % 2] ?? "Andre Williams", status: o.status === "Delivered" ? "Delivered" : "Scheduled" }));
 const receipts: Receipt[] = orders.filter(o => o.status === "In Warehouse").slice(0, 12).map((o, i) => ({ id: `WRC-${501 + i}`, orderId: o.id, bol: o.bol, shipper: o.shipper, shipperPhone: o.shipperPhone, consigneePhone: o.consigneePhone, consignee: o.consignee, destinationPort: o.port, portOfLoading: "Miami", hazardous: false, date: "2026-11-17", location: `Miami / A-${i + 1}`, packages: [], pieces: piecesOf(o), weight: weightOf(o), notes: "", status: "Transferred" }));
 const tallies: Tally[] = receipts.slice(0, 6).map((r, i) => ({ id: `TLY-${701 + i}`, receiptId: r.id, bol: r.bol ?? null, date: r.date, expected: r.pieces, counted: r.pieces, condition: "Good", notes: "" }));
 const containers: Container[] = Array.from(new Set(orders.filter(o => o.container).map(o => o.container))).slice(0, 8).flatMap((number, i) => {
@@ -22,25 +20,10 @@ const containers: Container[] = Array.from(new Set(orders.filter(o => o.containe
   return [{ id: `CNT-${801 + i}`, number, port: first.port, vessel: "Caribbean Voyager", etd: "2026-11-20", eta: "2026-11-27", seal: `SL-${4001 + i}`, status: first.status === "In Container" ? "Draft" as const : "Shipped" as const, orderIds: cargo.map(o => o.id) }];
 });
 
-export const getDeliveries = () => delay(deliveries);
 export const getReceipts = () => delay(receipts);
 export const getTallies = () => delay(tallies);
 const isActive = (id: string) => orders.some(o => o.id === id && o.status !== "Cancelled");
 export const getContainers = () => delay(containers.map(c => ({ ...c, orderIds: c.orderIds.filter(isActive) })));
-export function scheduleDelivery(input: Omit<Delivery, "id" | "bol" | "consignee" | "port" | "status">) {
-  const order = orders.find(o => o.id === input.orderId);
-  if (!order) throw new Error("Select an existing order.");
-  if (deliveries.some(d => d.orderId === order.id)) throw new Error("This order already has a delivery.");
-  const record: Delivery = { ...input, id: `DLV-${301 + deliveries.length}`, bol: order.bol, consignee: order.consignee, port: order.port, status: "Scheduled" };
-  deliveries.unshift(record);
-  return delay(record);
-}
-export function completeDelivery(id: string) {
-  const record = deliveries.find(d => d.id === id);
-  if (!record) throw new Error("Delivery not found.");
-  record.status = "Delivered";
-  return delay(record);
-}
 export function receiveCargo(input: NewReceiptInput) {
   if (!input.shipper.trim()) throw new Error("Enter a shipper name.");
   if (!input.consignee.trim()) throw new Error("Enter a consignee name.");

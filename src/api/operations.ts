@@ -1,4 +1,5 @@
 import { delay } from "./_client";
+import { checkLoad, type ContainerSize, type LoadType } from "./capacity";
 import { isOpen, sailings } from "./sailings";
 import { logStatus } from "./orders";
 import { orders, PORTS, type Order } from "@/mocks/data";
@@ -8,7 +9,7 @@ export interface ReceiptPackage { trackingNumber: string; description: string; l
 export interface Receipt { id: string; orderId?: string; bol?: string; shipper: string; shipperPhone: string; consignee: string; consigneePhone: string; destinationPort: string; portOfLoading: string; hazardous: boolean; date: string; location: string; packages: ReceiptPackage[]; pieces: number; weight: number; notes: string; status: "Received" | "Tallied" | "Transferred" }
 export type NewReceiptInput = Omit<Receipt, "id" | "orderId" | "bol" | "pieces" | "weight" | "status">;
 export interface Tally { id: string; receiptId: string; bol: string | null; date: string; expected: number; counted: number; condition: "Good" | "Damaged"; notes: string; history?: { date: string; counted: number; condition: "Good" | "Damaged"; notes: string }[] }
-export interface Container { id: string; number: string; port: string; vessel: string; etd: string; eta: string; seal: string; status: "Draft" | "Shipped" | "Arrived"; orderIds: string[]; sailingId?: string }
+export interface Container { id: string; number: string; port: string; vessel: string; etd: string; eta: string; seal: string; status: "Draft" | "Shipped" | "Arrived"; orderIds: string[]; sailingId?: string; size?: ContainerSize; loadType?: LoadType }
 export const piecesOf = (order: Order) => order.items.reduce((sum, item) => sum + item.qty, 0);
 export const weightOf = (order: Order) => order.items.reduce((sum, item) => sum + item.weight * item.qty, 0);
 export const volumeOf = (order: Order) => order.items.reduce((sum, item) => sum + item.cubicFeet * item.qty, 0);
@@ -138,6 +139,8 @@ export function prepareContainer(request: Omit<Container, "id" | "status">) {
   const input = sailing ? { ...request, vessel: `${sailing.vessel} ${sailing.voyage}`, etd: sailing.etd, eta: sailing.eta } : request;
   const cargo = input.orderIds.map(id => orders.find(o => o.id === id));
   if (!cargo.length || cargo.some(o => !o || o.status !== "In Warehouse" || o.port !== input.port || o.container)) throw new Error("Select unassigned warehouse cargo for the destination port.");
+  const load = checkLoad(input.size ?? "40ft", input.loadType ?? "LCL", cargo.flatMap(o => o ? [o] : []));
+  if (load.problem) throw new Error(load.problem);
   if (containers.some(c => c.number.toUpperCase() === input.number.toUpperCase())) throw new Error("This container number is already in use.");
   if (input.eta < input.etd) throw new Error("Arrival must be on or after departure.");
   const record: Container = { ...input, number: input.number.toUpperCase(), id: `CNT-${801 + containers.length}`, status: "Draft" };

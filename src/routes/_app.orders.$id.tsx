@@ -53,7 +53,14 @@ function OrderPage() {
     items: order?.items ?? [{ qty: 1, commodity: "", weight: 0, cubicFeet: 0, amount: 0 }],
     pickup: order?.pickup ?? 25, handling: order?.handling ?? 15, insurance: order?.insurance ?? 0, discount: order?.discount ?? 0, collect: false, paid: order?.paid ?? 0,
   };
-  return <OrderForm key={id} id={id} isNew={isNew} defaults={defaults} bol={order?.bol} status={order?.status ?? "Pending"} container={order?.container} shipDate={order?.shipDate} bookDate={order?.bookDate ?? TODAY} />;
+  return <>
+    {order?.warehouseReceiptId && <section aria-label="Warehouse receipt details" className="card-soft mb-4 p-4 text-sm">
+      <p className="font-medium">Warehouse receipt {order.warehouseReceiptId} · Loaded at {order.portOfLoading}</p>
+      <p className={order.hazardous ? "font-semibold text-brand-danger" : ""}>Hazardous cargo: {order.hazardous ? "YES" : "No"}</p>
+      {order.warehouseNotes && <p>Warehouse notes: {order.warehouseNotes}</p>}
+    </section>}
+    <OrderForm key={id} id={id} isNew={isNew} defaults={defaults} bol={order?.bol} status={order?.status ?? "Pending"} container={order?.container} shipDate={order?.shipDate} bookDate={order?.bookDate ?? TODAY} />
+  </>;
 }
 
 function OrderForm({ id, isNew, defaults, bol, status, container, shipDate, bookDate }: { id: string; isNew: boolean; defaults: FormValues; bol?: string; status: string; container?: string | null; shipDate?: string | null; bookDate: string }) {

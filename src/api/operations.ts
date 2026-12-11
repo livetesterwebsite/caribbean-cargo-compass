@@ -1,4 +1,5 @@
 import { delay } from "./_client";
+import { logStatus } from "./orders";
 import { orders, PORTS, type Order } from "@/mocks/data";
 
 // Session-only demo records, matching the other prototype API modules.
@@ -122,6 +123,7 @@ export function transferReceiptToBOL(receiptId: string) {
     hazardous: receipt.hazardous,
     warehouseNotes: [receipt.notes, tally.condition === "Damaged" ? `Damaged: ${tally.notes}` : ""].filter(Boolean).join(" | "),
   };
+  order.history = [{ status: "In Warehouse", at: new Date().toISOString(), user: "Staff", note: `Transferred from ${receipt.id}` }];
   orders.unshift(order);
   receipt.orderId = order.id;
   receipt.bol = order.bol;
@@ -135,7 +137,7 @@ export function prepareContainer(input: Omit<Container, "id" | "status">) {
   if (input.eta < input.etd) throw new Error("Arrival must be on or after departure.");
   const record: Container = { ...input, number: input.number.toUpperCase(), id: `CNT-${801 + containers.length}`, status: "Draft" };
   containers.unshift(record);
-  cargo.forEach(o => { if (o) { o.container = record.number; o.status = "In Container"; o.shipDate = record.etd; } });
+  cargo.forEach(o => { if (o) { o.container = record.number; logStatus(o, "In Container"); o.shipDate = record.etd; } });
   return delay(record);
 }
 export function shipContainer(id: string) {
@@ -143,6 +145,6 @@ export function shipContainer(id: string) {
   if (!container) throw new Error("Container not found.");
   if (!container.orderIds.some(isActive)) throw new Error("This container has no active BOLs.");
   container.status = "Shipped";
-  orders.filter(o => container.orderIds.includes(o.id) && o.status !== "Cancelled").forEach(o => { o.status = "Shipped"; });
+  orders.filter(o => container.orderIds.includes(o.id) && o.status !== "Cancelled").forEach(o => { logStatus(o, "Shipped"); });
   return delay(container);
 }

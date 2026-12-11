@@ -63,6 +63,7 @@ export function WarehousePage({ mode }: { mode: "receipt" | "receipts" | "tally"
   const [destinationPort, setDestinationPort] = useState("");
   const [hazardous, setHazardous] = useState(false);
   const [packages, setPackages] = useState<PackageDraft[]>([emptyPackage()]);
+  const updatePackage = <K extends keyof PackageDraft,>(index: number, key: K, value: PackageDraft[K]) => setPackages(current => current.map((pkg, i) => i === index ? { ...pkg, [key]: value } : pkg));
   const isTally = mode === "tally" || mode === "tallies";
   const create = mode === "receipt" || mode === "tally";
   const title = { receipt: "Warehouse Receipt", receipts: "Receipt List", tally: "Warehouse Tally", tallies: "Tally List" }[mode];
@@ -95,8 +96,8 @@ export function WarehousePage({ mode }: { mode: "receipt" | "receipts" | "tally"
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-medium">Packages</h2><Button type="button" variant="outline" size="sm" onClick={() => setPackages(current => [...current, emptyPackage()])}><Plus />Add package</Button></div>
           {packages.map((pkg, index) => <section key={index} className="space-y-4 border-y py-4">
             <div className="flex items-center justify-between gap-3"><h3 className="text-sm font-medium">Package {index + 1}</h3>{packages.length > 1 && <Button type="button" size="icon" variant="ghost" aria-label={`Remove package ${index + 1}`} onClick={() => setPackages(current => current.filter((_, i) => i !== index))}><Trash2 /></Button>}</div>
-            <div className="grid gap-4 sm:grid-cols-2"><Field label="Tracking number"><Input value={pkg.trackingNumber} onChange={event => updatePackage(index, "trackingNumber", event.target.value)} required /></Field><Field label="Description"><Input value={pkg.description} onChange={event => updatePackage(index, "description", event.target.value)} required /></Field></div>
-            <div className="grid gap-4 sm:grid-cols-4"><Field label="Length (in)"><Input type="number" min="0.1" step="0.1" value={pkg.lengthIn} onChange={event => updatePackage(index, "lengthIn", event.target.value)} required /></Field><Field label="Width (in)"><Input type="number" min="0.1" step="0.1" value={pkg.widthIn} onChange={event => updatePackage(index, "widthIn", event.target.value)} required /></Field><Field label="Height (in)"><Input type="number" min="0.1" step="0.1" value={pkg.heightIn} onChange={event => updatePackage(index, "heightIn", event.target.value)} required /></Field><Field label="Gross weight (lb)"><Input type="number" min="0.1" step="0.1" value={pkg.grossWeightLb} onChange={event => updatePackage(index, "grossWeightLb", event.target.value)} required /></Field></div>
+            <div className="grid gap-4 sm:grid-cols-2"><PackageField label="Tracking number" value={pkg.trackingNumber} onChange={value => updatePackage(index, "trackingNumber", value)} /><PackageField label="Description" value={pkg.description} onChange={value => updatePackage(index, "description", value)} /></div>
+            <div className="grid gap-4 sm:grid-cols-4"><PackageField label="Length (in)" type="number" min="0.1" step="0.1" value={pkg.lengthIn} onChange={value => updatePackage(index, "lengthIn", value)} /><PackageField label="Width (in)" type="number" min="0.1" step="0.1" value={pkg.widthIn} onChange={value => updatePackage(index, "widthIn", value)} /><PackageField label="Height (in)" type="number" min="0.1" step="0.1" value={pkg.heightIn} onChange={value => updatePackage(index, "heightIn", value)} /><PackageField label="Gross weight (lb)" type="number" min="0.1" step="0.1" value={pkg.grossWeightLb} onChange={value => updatePackage(index, "grossWeightLb", value)} /></div>
           </section>)}
         </div>
         <Notes />
@@ -108,7 +109,9 @@ export function WarehousePage({ mode }: { mode: "receipt" | "receipts" | "tally"
 
 type PackageDraft = { trackingNumber: string; description: string; lengthIn: string; widthIn: string; heightIn: string; grossWeightLb: string };
 const emptyPackage = (): PackageDraft => ({ trackingNumber: "", description: "", lengthIn: "", widthIn: "", heightIn: "", grossWeightLb: "" });
-const updatePackage = <K extends keyof PackageDraft,>(index: number, key: K, value: PackageDraft[K], setPackages: (update: (current: PackageDraft[]) => PackageDraft[]) => void) => setPackages(current => current.map((pkg, i) => i === index ? { ...pkg, [key]: value } : pkg));
+function PackageField({ label, value, onChange, type = "text", min, step }: { label: string; value: string; onChange: (value: string) => void; type?: "text" | "number"; min?: string; step?: string }) {
+  return <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">{label}<Input type={type} min={min} step={step} value={value} onChange={event => onChange(event.target.value)} required /></label>;
+}
 
 export function ManifestPage({ mode }: { mode: "prepare" | "containers" | "raw" | "digital" }) {
   const cache = useQueryClient();

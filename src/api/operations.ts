@@ -14,7 +14,7 @@ export const volumeOf = (order: Order) => order.items.reduce((sum, item) => sum 
 
 const deliveries: Delivery[] = orders.filter(o => o.status === "Arrived" || o.status === "Delivered").slice(0, 16).map((o, i) => ({ id: `DLV-${301 + i}`, orderId: o.id, bol: o.bol, consignee: o.consignee, port: o.port, address: `${20 + i} Main Street, ${o.port}`, date: "2026-11-18", driver: ["Andre Williams", "Kezia Singh"][i % 2] ?? "Andre Williams", status: o.status === "Delivered" ? "Delivered" : "Scheduled" }));
 const receipts: Receipt[] = orders.filter(o => o.status === "In Warehouse").slice(0, 12).map((o, i) => ({ id: `WRC-${501 + i}`, orderId: o.id, bol: o.bol, shipper: o.shipper, consignee: o.consignee, destinationPort: o.port, portOfLoading: "Miami", hazardous: false, date: "2026-11-17", location: `Miami / A-${i + 1}`, packages: [], pieces: piecesOf(o), weight: weightOf(o), notes: "", status: "Transferred" }));
-const tallies: Tally[] = receipts.slice(0, 6).map((r, i) => ({ id: `TLY-${701 + i}`, receiptId: r.id, bol: r.bol, date: r.date, expected: r.pieces, counted: r.pieces, condition: "Good", notes: "" }));
+const tallies: Tally[] = receipts.slice(0, 6).map((r, i) => ({ id: `TLY-${701 + i}`, receiptId: r.id, bol: r.bol ?? null, date: r.date, expected: r.pieces, counted: r.pieces, condition: "Good", notes: "" }));
 const containers: Container[] = Array.from(new Set(orders.filter(o => o.container).map(o => o.container))).slice(0, 8).flatMap((number, i) => {
   const cargo = orders.filter(o => o.container === number);
   const first = cargo[0];

@@ -2,10 +2,10 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Check, Plus, Ship, Trash2, Truck, Warehouse } from "lucide-react";
+import { Check, Plus, Ship, Trash2, Warehouse } from "lucide-react";
 import { toast } from "sonner";
 import { getOrders } from "@/api/orders";
-import { completeDelivery, getContainers, getDeliveries, getReceipts, getTallies, piecesOf, prepareContainer, receiveCargo, recordTally, scheduleDelivery, shipContainer, transferReceiptToBOL, volumeOf, weightOf, type Container, type Delivery, type Receipt, type ReceiptPackage, type Tally } from "@/api/operations";
+import { getContainers, getReceipts, getTallies, piecesOf, prepareContainer, receiveCargo, recordTally, shipContainer, transferReceiptToBOL, volumeOf, weightOf, type Container, type Receipt, type ReceiptPackage, type Tally } from "@/api/operations";
 import { PORTS, type Order } from "@/mocks/data";
 import { DataTable } from "./DataTable";
 import { PageHeader } from "./PageHeader";
@@ -31,27 +31,6 @@ function Summary({ values }: { values: { label: string; value: number | string }
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 const dateNow = () => new Date().toISOString().slice(0, 10);
 const columns = <T,>(keys: { key: keyof T & string; label: string }[]): ColumnDef<T>[] => keys.map(k => ({ accessorKey: k.key, header: k.label }));
-
-export function DeliveriesPage({ create = false }: { create?: boolean }) {
-  const navigate = useNavigate();
-  const cache = useQueryClient();
-  const deliveryQuery = useQuery({ queryKey: ["deliveries"], queryFn: getDeliveries });
-  const orderQuery = useQuery({ queryKey: ["orders"], queryFn: getOrders });
-  const [orderId, setOrderId] = useState("");
-  const data = deliveryQuery.data ?? [];
-  const save = useMutation({ mutationFn: scheduleDelivery, onSuccess: async () => { await cache.invalidateQueries({ queryKey: ["deliveries"] }); toast.success("Delivery scheduled"); navigate({ to: "/deliveries" }); } });
-  const complete = useMutation({ mutationFn: completeDelivery, onSuccess: async () => { await Promise.all([cache.invalidateQueries({ queryKey: ["deliveries"] }), cache.invalidateQueries({ queryKey: ["orders"] })]); toast.success("Delivery completed"); }, onError: e => toast.error(e.message) });
-  const eligible = (orderQuery.data ?? []).filter(o => o.status !== "Cancelled" && o.status !== "Delivered" && !data.some(d => d.orderId === o.id));
-  const selected = orderQuery.data?.find(o => o.id === orderId);
-  const cols: ColumnDef<Delivery>[] = [...columns<Delivery>([{ key: "id", label: "Delivery" }, { key: "bol", label: "BOL" }, { key: "consignee", label: "Consignee" }, { key: "port", label: "Port" }, { key: "address", label: "Address" }, { key: "date", label: "Delivery date" }, { key: "driver", label: "Driver" }]), { accessorKey: "status", header: "Status", cell: ({ row }) => <StatusBadge status={row.original.status} /> }, { id: "actions", header: "Actions", cell: ({ row }) => row.original.status === "Scheduled" ? <Button size="sm" variant="outline" disabled={complete.isPending} onClick={e => { e.stopPropagation(); complete.mutate(row.original.id); }}><Check />Complete</Button> : <span className="text-muted-foreground">Completed</span> }];
-  return <><PageHeader title={create ? "New Delivery" : "Deliveries"} crumbs={[{ label: "Operations" }, { label: "Deliveries" }]} actions={<Button asChild variant={create ? "outline" : "default"}>{create ? <Link to="/deliveries">Delivery list</Link> : <Link to="/deliveries/new"><Plus />New Delivery</Link>}</Button>} />
-    {deliveryQuery.isError || orderQuery.isError ? <LoadError retry={() => { deliveryQuery.refetch(); orderQuery.refetch(); }} /> : create ? <form className="grid max-w-3xl gap-5 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); save.mutate({ orderId, date: text(f, "date"), address: text(f, "address"), driver: text(f, "driver") }); }}>
-      <div className="sm:col-span-2"><Choice label="Order" value={orderId} onChange={setOrderId} options={eligible.map(o => ({ value: o.id, label: `${o.bol} · ${o.consignee} · ${o.port}` }))} /></div>
-      {selected && <div className="border-l-2 border-primary pl-3 text-sm sm:col-span-2"><Truck className="mb-2 h-5 w-5 text-primary" />{selected.consignee} · {selected.consigneePhone}<p className="text-muted-foreground">{selected.port} · {selected.deliveryType}</p></div>}
-      <Field label="Delivery date" name="date" type="date" defaultValue={dateNow()} /><Field label="Driver" name="driver" /><div className="sm:col-span-2"><Field label="Delivery address" name="address" /></div><ErrorNotice error={save.error} /><div className="sm:col-span-2"><Button type="submit" disabled={!orderId || save.isPending || deliveryQuery.isLoading}><Truck />{save.isPending ? "Scheduling…" : "Schedule delivery"}</Button></div>
-    </form> : <><Summary values={[{ label: "Deliveries", value: data.length }, { label: "Scheduled", value: data.filter(d => d.status === "Scheduled").length }, { label: "Delivered", value: data.filter(d => d.status === "Delivered").length }, { label: "Ports", value: new Set(data.map(d => d.port)).size }]} /><DataTable id="deliveries" data={data} columns={cols} loading={deliveryQuery.isLoading} filterColumns={["port", "status", "driver"]} /></>}
-  </>;
-}
 
 export function WarehousePage({ mode }: { mode: "receipt" | "receipts" | "tally" | "tallies" }) {
   const navigate = useNavigate();

@@ -4,16 +4,16 @@ import { orders, PORTS, type Order } from "@/mocks/data";
 // Session-only demo records, matching the other prototype API modules.
 export interface Delivery { id: string; orderId: string; bol: string; consignee: string; port: string; address: string; date: string; driver: string; status: "Scheduled" | "Delivered" }
 export interface ReceiptPackage { trackingNumber: string; description: string; lengthIn: number; widthIn: number; heightIn: number; grossWeightLb: number }
-export interface Receipt { id: string; orderId?: string; bol?: string; shipper: string; consignee: string; destinationPort: string; portOfLoading: string; hazardous: boolean; date: string; location: string; packages: ReceiptPackage[]; pieces: number; weight: number; notes: string; status: "Received" | "Tallied" | "Transferred" }
+export interface Receipt { id: string; orderId?: string; bol?: string; shipper: string; shipperPhone: string; consignee: string; consigneePhone: string; destinationPort: string; portOfLoading: string; hazardous: boolean; date: string; location: string; packages: ReceiptPackage[]; pieces: number; weight: number; notes: string; status: "Received" | "Tallied" | "Transferred" }
 export type NewReceiptInput = Omit<Receipt, "id" | "orderId" | "bol" | "pieces" | "weight" | "status">;
-export interface Tally { id: string; receiptId: string; bol: string | null; date: string; expected: number; counted: number; condition: "Good" | "Damaged"; notes: string }
+export interface Tally { id: string; receiptId: string; bol: string | null; date: string; expected: number; counted: number; condition: "Good" | "Damaged"; notes: string; history?: { date: string; counted: number; condition: "Good" | "Damaged"; notes: string }[] }
 export interface Container { id: string; number: string; port: string; vessel: string; etd: string; eta: string; seal: string; status: "Draft" | "Shipped"; orderIds: string[] }
 export const piecesOf = (order: Order) => order.items.reduce((sum, item) => sum + item.qty, 0);
 export const weightOf = (order: Order) => order.items.reduce((sum, item) => sum + item.weight * item.qty, 0);
 export const volumeOf = (order: Order) => order.items.reduce((sum, item) => sum + item.cubicFeet * item.qty, 0);
 
 const deliveries: Delivery[] = orders.filter(o => o.status === "Arrived" || o.status === "Delivered").slice(0, 16).map((o, i) => ({ id: `DLV-${301 + i}`, orderId: o.id, bol: o.bol, consignee: o.consignee, port: o.port, address: `${20 + i} Main Street, ${o.port}`, date: "2026-11-18", driver: ["Andre Williams", "Kezia Singh"][i % 2] ?? "Andre Williams", status: o.status === "Delivered" ? "Delivered" : "Scheduled" }));
-const receipts: Receipt[] = orders.filter(o => o.status === "In Warehouse").slice(0, 12).map((o, i) => ({ id: `WRC-${501 + i}`, orderId: o.id, bol: o.bol, shipper: o.shipper, consignee: o.consignee, destinationPort: o.port, portOfLoading: "Miami", hazardous: false, date: "2026-11-17", location: `Miami / A-${i + 1}`, packages: [], pieces: piecesOf(o), weight: weightOf(o), notes: "", status: "Transferred" }));
+const receipts: Receipt[] = orders.filter(o => o.status === "In Warehouse").slice(0, 12).map((o, i) => ({ id: `WRC-${501 + i}`, orderId: o.id, bol: o.bol, shipper: o.shipper, shipperPhone: o.shipperPhone, consigneePhone: o.consigneePhone, consignee: o.consignee, destinationPort: o.port, portOfLoading: "Miami", hazardous: false, date: "2026-11-17", location: `Miami / A-${i + 1}`, packages: [], pieces: piecesOf(o), weight: weightOf(o), notes: "", status: "Transferred" }));
 const tallies: Tally[] = receipts.slice(0, 6).map((r, i) => ({ id: `TLY-${701 + i}`, receiptId: r.id, bol: r.bol ?? null, date: r.date, expected: r.pieces, counted: r.pieces, condition: "Good", notes: "" }));
 const containers: Container[] = Array.from(new Set(orders.filter(o => o.container).map(o => o.container))).slice(0, 8).flatMap((number, i) => {
   const cargo = orders.filter(o => o.container === number);
@@ -25,7 +25,8 @@ const containers: Container[] = Array.from(new Set(orders.filter(o => o.containe
 export const getDeliveries = () => delay(deliveries);
 export const getReceipts = () => delay(receipts);
 export const getTallies = () => delay(tallies);
-export const getContainers = () => delay(containers);
+const isActive = (id: string) => orders.some(o => o.id === id && o.status !== "Cancelled");
+export const getContainers = () => delay(containers.map(c => ({ ...c, orderIds: c.orderIds.filter(isActive) })));
 export function scheduleDelivery(input: Omit<Delivery, "id" | "bol" | "consignee" | "port" | "status">) {
   const order = orders.find(o => o.id === input.orderId);
   if (!order) throw new Error("Select an existing order.");
@@ -44,6 +45,7 @@ export function receiveCargo(input: NewReceiptInput) {
   if (!input.shipper.trim()) throw new Error("Enter a shipper name.");
   if (!input.consignee.trim()) throw new Error("Enter a consignee name.");
   if (!PORTS.some(port => port.name === input.destinationPort)) throw new Error("Select a valid destination port.");
+  if ([input.shipperPhone, input.consigneePhone].some(p => p.replace(/\D/g, "").length < 7)) throw new Error("Enter a valid shipper and consignee phone.");
   if (!input.portOfLoading.trim()) throw new Error("Enter a port of loading.");
   if (!input.location.trim()) throw new Error("Enter a warehouse location.");
   if (!input.packages.length) throw new Error("Add at least one package.");
@@ -72,7 +74,14 @@ export function recordTally(input: Pick<Tally, "receiptId" | "date" | "counted" 
   if (!receipt) throw new Error("Select an existing warehouse receipt.");
   if (receipt.status === "Transferred") throw new Error("A transferred receipt cannot be tallied again.");
   if (!Number.isInteger(input.counted) || input.counted < 0) throw new Error("Enter a whole-number piece count.");
-  if (tallies.some(t => t.receiptId === receipt.id)) throw new Error("This receipt already has a tally.");
+  if (input.condition === "Damaged" && !input.notes.trim()) throw new Error("Describe the damage in the notes.");
+  const existing = tallies.find(t => t.receiptId === receipt.id);
+  if (existing) {
+    const { date, counted, condition, notes } = existing;
+    existing.history = [...(existing.history ?? []), { date, counted, condition, notes }];
+    Object.assign(existing, input);
+    return delay(existing);
+  }
   const record: Tally = { ...input, id: `TLY-${701 + tallies.length}`, bol: receipt.bol ?? null, expected: receipt.pieces };
   tallies.unshift(record);
   receipt.status = "Tallied";
@@ -88,7 +97,9 @@ export function transferReceiptToBOL(receiptId: string) {
     receipt.status = "Transferred";
     return delay(existing);
   }
-  if (!tallies.some(tally => tally.receiptId === receipt.id)) throw new Error("Record a tally before transferring this receipt to a BOL.");
+  const tally = tallies.find(t => t.receiptId === receipt.id);
+  if (!tally) throw new Error("Record a tally before transferring this receipt to a BOL.");
+  if (tally.counted !== receipt.pieces) throw new Error(`Tally counted ${tally.counted} of ${receipt.pieces} packages. Correct the tally before transferring.`);
   const nextId = String(Math.max(0, ...orders.map(order => Number(order.id) || 0)) + 1);
   const nextBolNumber = Math.max(25999, ...orders.map(order => Number(order.bol.replace(/^BOL-/, "")) || 0)) + 1;
   const order: Order = {
@@ -98,11 +109,11 @@ export function transferReceiptToBOL(receiptId: string) {
     shipDate: null,
     status: "In Warehouse",
     shipper: receipt.shipper,
-    shipperPhone: "",
+    shipperPhone: receipt.shipperPhone,
     city: "",
     state: "",
     consignee: receipt.consignee,
-    consigneePhone: "",
+    consigneePhone: receipt.consigneePhone,
     port: receipt.destinationPort,
     agent: null,
     container: null,
@@ -126,7 +137,7 @@ export function transferReceiptToBOL(receiptId: string) {
     warehouseReceiptId: receipt.id,
     portOfLoading: receipt.portOfLoading,
     hazardous: receipt.hazardous,
-    warehouseNotes: receipt.notes,
+    warehouseNotes: [receipt.notes, tally.condition === "Damaged" ? `Damaged: ${tally.notes}` : ""].filter(Boolean).join(" | "),
   };
   orders.unshift(order);
   receipt.orderId = order.id;
@@ -147,7 +158,8 @@ export function prepareContainer(input: Omit<Container, "id" | "status">) {
 export function shipContainer(id: string) {
   const container = containers.find(c => c.id === id);
   if (!container) throw new Error("Container not found.");
+  if (!container.orderIds.some(isActive)) throw new Error("This container has no active BOLs.");
   container.status = "Shipped";
-  orders.filter(o => container.orderIds.includes(o.id)).forEach(o => { o.status = "Shipped"; });
+  orders.filter(o => container.orderIds.includes(o.id) && o.status !== "Cancelled").forEach(o => { o.status = "Shipped"; });
   return delay(container);
 }

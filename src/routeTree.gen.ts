@@ -24,6 +24,7 @@ import { Route as AppManifestContainersRouteImport } from './routes/_app.manifes
 import { Route as AppManifestDigitalRouteImport } from './routes/_app.manifest.digital'
 import { Route as AppManifestPrepareRouteImport } from './routes/_app.manifest.prepare'
 import { Route as AppManifestRawRouteImport } from './routes/_app.manifest.raw'
+import { Route as AppManifestSailingsRouteImport } from './routes/_app.manifest.sailings'
 import { Route as AppMyDocumentsRouteImport } from './routes/_app.my.documents'
 import { Route as AppMyInvoicesRouteImport } from './routes/_app.my.invoices'
 import { Route as AppMyPickupRouteImport } from './routes/_app.my.pickup'
@@ -113,6 +114,11 @@ const AppManifestRawRoute = AppManifestRawRouteImport.update({
   path: '/manifest/raw',
   getParentRoute: () => AppRoute,
 } as any)
+const AppManifestSailingsRoute = AppManifestSailingsRouteImport.update({
+  id: '/manifest/sailings',
+  path: '/manifest/sailings',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMyDocumentsRoute = AppMyDocumentsRouteImport.update({
   id: '/my/documents',
   path: '/my/documents',
@@ -198,6 +204,7 @@ export interface FileRoutesByFullPath {
   '/manifest/digital': typeof AppManifestDigitalRoute
   '/manifest/prepare': typeof AppManifestPrepareRoute
   '/manifest/raw': typeof AppManifestRawRoute
+  '/manifest/sailings': typeof AppManifestSailingsRoute
   '/my/documents': typeof AppMyDocumentsRoute
   '/my/invoices': typeof AppMyInvoicesRoute
   '/my/pickup': typeof AppMyPickupRoute
@@ -228,6 +235,7 @@ export interface FileRoutesByTo {
   '/manifest/digital': typeof AppManifestDigitalRoute
   '/manifest/prepare': typeof AppManifestPrepareRoute
   '/manifest/raw': typeof AppManifestRawRoute
+  '/manifest/sailings': typeof AppManifestSailingsRoute
   '/my/documents': typeof AppMyDocumentsRoute
   '/my/invoices': typeof AppMyInvoicesRoute
   '/my/pickup': typeof AppMyPickupRoute
@@ -260,6 +268,7 @@ export interface FileRoutesById {
   '/_app/manifest/digital': typeof AppManifestDigitalRoute
   '/_app/manifest/prepare': typeof AppManifestPrepareRoute
   '/_app/manifest/raw': typeof AppManifestRawRoute
+  '/_app/manifest/sailings': typeof AppManifestSailingsRoute
   '/_app/my/documents': typeof AppMyDocumentsRoute
   '/_app/my/invoices': typeof AppMyInvoicesRoute
   '/_app/my/pickup': typeof AppMyPickupRoute
@@ -292,6 +301,7 @@ export interface FileRouteTypes {
     | '/manifest/digital'
     | '/manifest/prepare'
     | '/manifest/raw'
+    | '/manifest/sailings'
     | '/my/documents'
     | '/my/invoices'
     | '/my/pickup'
@@ -322,6 +332,7 @@ export interface FileRouteTypes {
     | '/manifest/digital'
     | '/manifest/prepare'
     | '/manifest/raw'
+    | '/manifest/sailings'
     | '/my/documents'
     | '/my/invoices'
     | '/my/pickup'
@@ -353,6 +364,7 @@ export interface FileRouteTypes {
     | '/_app/manifest/digital'
     | '/_app/manifest/prepare'
     | '/_app/manifest/raw'
+    | '/_app/manifest/sailings'
     | '/_app/my/documents'
     | '/_app/my/invoices'
     | '/_app/my/pickup'
@@ -482,6 +494,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppManifestRawRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/manifest/sailings': {
+      id: '/_app/manifest/sailings'
+      path: '/manifest/sailings'
+      fullPath: '/manifest/sailings'
+      preLoaderRoute: typeof AppManifestSailingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/my/documents': {
       id: '/_app/my/documents'
       path: '/my/documents'
@@ -596,6 +615,7 @@ interface AppRouteChildren {
   AppManifestDigitalRoute: typeof AppManifestDigitalRoute
   AppManifestPrepareRoute: typeof AppManifestPrepareRoute
   AppManifestRawRoute: typeof AppManifestRawRoute
+  AppManifestSailingsRoute: typeof AppManifestSailingsRoute
   AppMyDocumentsRoute: typeof AppMyDocumentsRoute
   AppMyInvoicesRoute: typeof AppMyInvoicesRoute
   AppMyPickupRoute: typeof AppMyPickupRoute
@@ -626,6 +646,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppManifestDigitalRoute: AppManifestDigitalRoute,
   AppManifestPrepareRoute: AppManifestPrepareRoute,
   AppManifestRawRoute: AppManifestRawRoute,
+  AppManifestSailingsRoute: AppManifestSailingsRoute,
   AppMyDocumentsRoute: AppMyDocumentsRoute,
   AppMyInvoicesRoute: AppMyInvoicesRoute,
   AppMyPickupRoute: AppMyPickupRoute,

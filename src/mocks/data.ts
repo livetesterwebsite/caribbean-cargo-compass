@@ -27,12 +27,13 @@ export const customers: Customer[] = Array.from({ length: 64 }, (_, i) => {
     status: rnd() > 0.15 ? "Active" : "Inactive", country: rnd() > 0.3 ? "USA" : pick(PORTS).country, addresses: int(1, 4), city: c[0] };
 });
 
-export interface OrderItem { qty: number; commodity: string; weight: number; cubicFeet: number; amount: number }
+export interface OrderItem { qty: number; commodity: string; weight: number; cubicFeet: number; amount: number; trackingNumber?: string; measurements?: string }
 export interface Order {
   id: string; bol: string; bookDate: string; shipDate: string | null; status: OrderStatus;
   shipper: string; shipperPhone: string; city: string; state: string; consignee: string; consigneePhone: string;
   port: string; agent: string | null; container: string | null; deliveryType: string; serviceType: "Ocean" | "Air";
   items: OrderItem[]; freight: number; pickup: number; handling: number; insurance: number; discount: number; paid: number;
+  warehouseReceiptId?: string; portOfLoading?: string; hazardous?: boolean; warehouseNotes?: string;
   pickupDetails?: { date: string; startTime: string; endTime: string; address: string; address2: string; zip: string; instructions: string; recipientAddress: string; recipientCity: string; photos: { name: string; dataUrl: string }[] };
 }
 const today = new Date("2026-11-11");

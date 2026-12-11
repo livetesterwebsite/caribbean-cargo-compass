@@ -2,10 +2,10 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Check, Plus, Ship, Truck, Warehouse } from "lucide-react";
+import { Check, Plus, Ship, Trash2, Truck, Warehouse } from "lucide-react";
 import { toast } from "sonner";
 import { getOrders } from "@/api/orders";
-import { completeDelivery, getContainers, getDeliveries, getReceipts, getTallies, piecesOf, prepareContainer, receiveCargo, recordTally, scheduleDelivery, shipContainer, volumeOf, weightOf, type Container, type Delivery, type Receipt, type Tally } from "@/api/operations";
+import { completeDelivery, getContainers, getDeliveries, getReceipts, getTallies, piecesOf, prepareContainer, receiveCargo, recordTally, scheduleDelivery, shipContainer, transferReceiptToBOL, volumeOf, weightOf, type Container, type Delivery, type Receipt, type ReceiptPackage, type Tally } from "@/api/operations";
 import { PORTS, type Order } from "@/mocks/data";
 import { DataTable } from "./DataTable";
 import { PageHeader } from "./PageHeader";
@@ -56,34 +56,59 @@ export function DeliveriesPage({ create = false }: { create?: boolean }) {
 export function WarehousePage({ mode }: { mode: "receipt" | "receipts" | "tally" | "tallies" }) {
   const navigate = useNavigate();
   const cache = useQueryClient();
-  const ordersQuery = useQuery({ queryKey: ["orders"], queryFn: getOrders });
   const receiptQuery = useQuery({ queryKey: ["receipts"], queryFn: getReceipts });
   const tallyQuery = useQuery({ queryKey: ["tallies"], queryFn: getTallies });
   const [selectedId, setSelectedId] = useState("");
   const [condition, setCondition] = useState("Good");
+  const [destinationPort, setDestinationPort] = useState("");
+  const [hazardous, setHazardous] = useState(false);
+  const [packages, setPackages] = useState<PackageDraft[]>([emptyPackage()]);
   const isTally = mode === "tally" || mode === "tallies";
   const create = mode === "receipt" || mode === "tally";
   const title = { receipt: "Warehouse Receipt", receipts: "Receipt List", tally: "Warehouse Tally", tallies: "Tally List" }[mode];
   const receipts = receiptQuery.data ?? [];
   const tallies = tallyQuery.data ?? [];
-  const receive = useMutation({ mutationFn: receiveCargo, onSuccess: async () => { await Promise.all([cache.invalidateQueries({ queryKey: ["receipts"] }), cache.invalidateQueries({ queryKey: ["orders"] })]); toast.success("Warehouse receipt created"); navigate({ to: "/warehouse/receipts" }); } });
-  const tally = useMutation({ mutationFn: recordTally, onSuccess: async () => { await cache.invalidateQueries({ queryKey: ["tallies"] }); toast.success("Tally recorded"); navigate({ to: "/warehouse/tallies" }); } });
-  const eligible = (ordersQuery.data ?? []).filter(o => ["Pending", "Picked Up", "In Warehouse"].includes(o.status) && !receipts.some(r => r.orderId === o.id));
-  const untallied = receipts.filter(r => !tallies.some(t => t.receiptId === r.id));
+  const receive = useMutation({ mutationFn: receiveCargo, onSuccess: async () => { await cache.invalidateQueries({ queryKey: ["receipts"] }); toast.success("Warehouse receipt created"); navigate({ to: "/warehouse/receipts" }); } });
+  const tally = useMutation({ mutationFn: recordTally, onSuccess: async () => { await Promise.all([cache.invalidateQueries({ queryKey: ["tallies"] }), cache.invalidateQueries({ queryKey: ["receipts"] })]); toast.success("Tally recorded"); navigate({ to: "/warehouse/tallies" }); } });
+  const transfer = useMutation({ mutationFn: transferReceiptToBOL, onSuccess: async order => { await Promise.all([cache.invalidateQueries({ queryKey: ["receipts"] }), cache.invalidateQueries({ queryKey: ["orders"] })]); toast.success(`BOL ${order.bol} created`); }, onError: error => toast.error(error.message) });
+  const untallied = receipts.filter(r => r.status === "Received" && !tallies.some(t => t.receiptId === r.id));
   const selectedReceipt = receipts.find(r => r.id === selectedId);
-  const selectedOrder = ordersQuery.data?.find(o => o.id === selectedId);
-  const receiptCols: ColumnDef<Receipt>[] = columns<Receipt>([{ key: "id", label: "Receipt" }, { key: "bol", label: "BOL" }, { key: "shipper", label: "Shipper" }, { key: "date", label: "Received" }, { key: "location", label: "Location" }, { key: "pieces", label: "Pieces" }, { key: "weight", label: "Weight (lb)" }, { key: "notes", label: "Notes" }]);
+  const receiptCols: ColumnDef<Receipt>[] = [...columns<Receipt>([{ key: "id", label: "Receipt" }, { key: "bol", label: "BOL" }, { key: "shipper", label: "Shipper" }, { key: "consignee", label: "Consignee" }, { key: "destinationPort", label: "Destination" }, { key: "portOfLoading", label: "Port of loading" }, { key: "date", label: "Received" }, { key: "location", label: "Location" }, { key: "pieces", label: "Pieces" }, { key: "weight", label: "Weight (lb)" }, { key: "hazardous", label: "Hazardous" }, { key: "notes", label: "Notes" }]), { accessorKey: "status", header: "Status", cell: ({ row }) => <StatusBadge status={row.original.status} /> }, { id: "actions", header: "Next step", cell: ({ row }) => { const receipt = row.original; if (receipt.status === "Transferred" && receipt.orderId) return <Button asChild size="sm" variant="outline"><Link to="/orders/$id" params={{ id: receipt.orderId }}>Open BOL</Link></Button>; if (receipt.status === "Tallied") return <Button size="sm" disabled={transfer.isPending} onClick={() => transfer.mutate(receipt.id)}>Transfer to BOL</Button>; return <Button asChild size="sm" variant="outline"><Link to="/warehouse/tally">Add tally</Link></Button>; } }];
   const tallyCols: ColumnDef<Tally>[] = [...columns<Tally>([{ key: "id", label: "Tally" }, { key: "bol", label: "BOL" }, { key: "receiptId", label: "Receipt" }, { key: "date", label: "Date" }, { key: "expected", label: "Expected" }, { key: "counted", label: "Counted" }, { key: "condition", label: "Condition" }]), { id: "variance", header: "Variance", accessorFn: r => r.counted - r.expected, cell: ({ row }) => <span className={row.original.counted === row.original.expected ? "text-brand-success" : "text-brand-danger"}>{row.original.counted - row.original.expected}</span> }, { accessorKey: "notes", header: "Notes" }];
   return <><PageHeader title={title} crumbs={[{ label: "Warehouse" }, { label: title }]} actions={isTally ? <Button asChild variant={create ? "outline" : "default"}>{create ? <Link to="/warehouse/tallies">Tally list</Link> : <Link to="/warehouse/tally"><Plus />Record tally</Link>}</Button> : <Button asChild variant={create ? "outline" : "default"}>{create ? <Link to="/warehouse/receipts">Receipt list</Link> : <Link to="/warehouse/receipt"><Plus />Receive cargo</Link>}</Button>} />
-    {ordersQuery.isError || receiptQuery.isError || tallyQuery.isError ? <LoadError retry={() => { ordersQuery.refetch(); receiptQuery.refetch(); tallyQuery.refetch(); }} /> : create ? <form className="grid max-w-3xl gap-5 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); if (isTally) tally.mutate({ receiptId: selectedId, date: text(f, "date"), counted: Number(text(f, "counted")), condition: condition === "Damaged" ? "Damaged" : "Good", notes: text(f, "notes") }); else receive.mutate({ orderId: selectedId, date: text(f, "date"), location: text(f, "location"), notes: text(f, "notes") }); }}>
-      <div className="sm:col-span-2"><Choice label={isTally ? "Receipt" : "Order"} value={selectedId} onChange={setSelectedId} options={isTally ? untallied.map(r => ({ value: r.id, label: `${r.id} · ${r.bol} · ${r.shipper}` })) : eligible.map(o => ({ value: o.id, label: `${o.bol} · ${o.shipper}` }))} /></div>
-      {(selectedReceipt || selectedOrder) && <div className="border-l-2 border-primary pl-3 text-sm sm:col-span-2"><Warehouse className="mb-2 h-5 w-5 text-primary" />{selectedReceipt ? `${selectedReceipt.pieces} expected pieces · ${selectedReceipt.weight} lb · ${selectedReceipt.location}` : selectedOrder ? `${piecesOf(selectedOrder)} pieces · ${weightOf(selectedOrder)} lb · ${selectedOrder.port}` : ""}</div>}
-      <Field label={isTally ? "Tally date" : "Received date"} name="date" type="date" defaultValue={dateNow()} />
-      {isTally ? <><Field label="Counted pieces" name="counted" type="number" /><Choice label="Condition" value={condition} onChange={setCondition} options={[{ value: "Good", label: "Good" }, { value: "Damaged", label: "Damaged" }]} /></> : <Field label="Warehouse / bin location" name="location" />}
-      <Notes /><ErrorNotice error={isTally ? tally.error : receive.error} /><div className="sm:col-span-2"><Button type="submit" disabled={!selectedId || receive.isPending || tally.isPending || receiptQuery.isLoading || tallyQuery.isLoading}><Check />{receive.isPending || tally.isPending ? "Saving…" : isTally ? "Save tally" : "Receive cargo"}</Button></div>
-    </form> : isTally ? <><Summary values={[{ label: "Tallies", value: tallies.length }, { label: "Matched", value: tallies.filter(t => t.counted === t.expected).length }, { label: "Discrepancies", value: tallies.filter(t => t.counted !== t.expected || t.condition === "Damaged").length }, { label: "Awaiting tally", value: untallied.length }]} /><DataTable id="tallies" data={tallies} columns={tallyCols} loading={tallyQuery.isLoading} filterColumns={["condition"]} /></> : <><Summary values={[{ label: "Receipts", value: receipts.length }, { label: "Pieces received", value: receipts.reduce((s, r) => s + r.pieces, 0) }, { label: "Weight (lb)", value: receipts.reduce((s, r) => s + r.weight, 0).toLocaleString() }, { label: "Awaiting tally", value: untallied.length }]} /><DataTable id="receipts" data={receipts} columns={receiptCols} loading={receiptQuery.isLoading} filterColumns={["location"]} /></>}
+    {receiptQuery.isError || tallyQuery.isError ? <LoadError retry={() => { receiptQuery.refetch(); tallyQuery.refetch(); }} /> : create ? <form className="grid max-w-4xl gap-5 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); if (isTally) tally.mutate({ receiptId: selectedId, date: text(f, "date"), counted: Number(text(f, "counted")), condition: condition === "Damaged" ? "Damaged" : "Good", notes: text(f, "notes") }); else receive.mutate({ shipper: text(f, "shipper"), consignee: text(f, "consignee"), destinationPort, portOfLoading: text(f, "portOfLoading"), hazardous, date: text(f, "date"), location: text(f, "location"), notes: text(f, "notes"), packages: packages.map(pkg => ({ trackingNumber: pkg.trackingNumber, description: pkg.description, lengthIn: Number(pkg.lengthIn), widthIn: Number(pkg.widthIn), heightIn: Number(pkg.heightIn), grossWeightLb: Number(pkg.grossWeightLb) })) }); }}>
+      {isTally ? <>
+        <div className="sm:col-span-2"><Choice label="Warehouse receipt" value={selectedId} onChange={setSelectedId} options={untallied.map(r => ({ value: r.id, label: `${r.id} · ${r.shipper} → ${r.consignee}` }))} /></div>
+        {selectedReceipt && <div className="border-l-2 border-primary pl-3 text-sm sm:col-span-2"><Warehouse className="mb-2 h-5 w-5 text-primary" /><p>{selectedReceipt.pieces} expected pieces · {selectedReceipt.weight} lb · {selectedReceipt.location}</p><p className="text-muted-foreground">{selectedReceipt.shipper} → {selectedReceipt.consignee} · {selectedReceipt.destinationPort} · Loaded at {selectedReceipt.portOfLoading}</p></div>}
+        <Field label="Tally date" name="date" type="date" defaultValue={dateNow()} /><Field label="Counted packages" name="counted" type="number" />
+        <Choice label="Condition" value={condition} onChange={setCondition} options={[{ value: "Good", label: "Good" }, { value: "Damaged", label: "Damaged" }]} />
+        <Notes />
+      </> : <>
+        <Field label="Shipper" name="shipper" />
+        <Field label="Consignee" name="consignee" />
+        <Choice label="Destination port" value={destinationPort} onChange={setDestinationPort} options={PORTS.map(port => ({ value: port.name, label: `${port.name} · ${port.country}` }))} />
+        <Field label="Port of loading" name="portOfLoading" defaultValue="Miami" />
+        <Field label="Received date" name="date" type="date" defaultValue={dateNow()} />
+        <Field label="Warehouse / bin location" name="location" />
+        <label className="flex items-center gap-2 text-sm sm:col-span-2"><Checkbox checked={hazardous} onCheckedChange={value => setHazardous(value === true)} />Hazardous cargo</label>
+        <div className="space-y-4 sm:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-medium">Packages</h2><Button type="button" variant="outline" size="sm" onClick={() => setPackages(current => [...current, emptyPackage()])}><Plus />Add package</Button></div>
+          {packages.map((pkg, index) => <section key={index} className="space-y-4 border-y py-4">
+            <div className="flex items-center justify-between gap-3"><h3 className="text-sm font-medium">Package {index + 1}</h3>{packages.length > 1 && <Button type="button" size="icon" variant="ghost" aria-label={`Remove package ${index + 1}`} onClick={() => setPackages(current => current.filter((_, i) => i !== index))}><Trash2 /></Button>}</div>
+            <div className="grid gap-4 sm:grid-cols-2"><Field label="Tracking number"><Input value={pkg.trackingNumber} onChange={event => updatePackage(index, "trackingNumber", event.target.value)} required /></Field><Field label="Description"><Input value={pkg.description} onChange={event => updatePackage(index, "description", event.target.value)} required /></Field></div>
+            <div className="grid gap-4 sm:grid-cols-4"><Field label="Length (in)"><Input type="number" min="0.1" step="0.1" value={pkg.lengthIn} onChange={event => updatePackage(index, "lengthIn", event.target.value)} required /></Field><Field label="Width (in)"><Input type="number" min="0.1" step="0.1" value={pkg.widthIn} onChange={event => updatePackage(index, "widthIn", event.target.value)} required /></Field><Field label="Height (in)"><Input type="number" min="0.1" step="0.1" value={pkg.heightIn} onChange={event => updatePackage(index, "heightIn", event.target.value)} required /></Field><Field label="Gross weight (lb)"><Input type="number" min="0.1" step="0.1" value={pkg.grossWeightLb} onChange={event => updatePackage(index, "grossWeightLb", event.target.value)} required /></Field></div>
+          </section>)}
+        </div>
+        <Notes />
+      </>}
+      <ErrorNotice error={isTally ? tally.error : receive.error} /><div className="sm:col-span-2"><Button type="submit" disabled={(isTally && !selectedId) || (isTally ? tally.isPending : receive.isPending) || receiptQuery.isLoading || tallyQuery.isLoading}><Check />{isTally ? tally.isPending ? "Saving…" : "Save tally" : receive.isPending ? "Saving…" : "Receive cargo"}</Button></div>
+    </form> : isTally ? <><Summary values={[{ label: "Tallies", value: tallies.length }, { label: "Matched", value: tallies.filter(t => t.counted === t.expected).length }, { label: "Discrepancies", value: tallies.filter(t => t.counted !== t.expected || t.condition === "Damaged").length }, { label: "Awaiting tally", value: untallied.length }]} /><DataTable id="tallies" data={tallies} columns={tallyCols} loading={tallyQuery.isLoading} filterColumns={["condition"]} /></> : <><Summary values={[{ label: "Receipts", value: receipts.length }, { label: "Pieces received", value: receipts.reduce((s, r) => s + r.pieces, 0) }, { label: "Weight (lb)", value: receipts.reduce((s, r) => s + r.weight, 0).toLocaleString() }, { label: "Awaiting tally", value: untallied.length }]} /><DataTable id="receipts" data={receipts} columns={receiptCols} loading={receiptQuery.isLoading} filterColumns={["destinationPort", "status", "location"]} /></>}
   </>;
 }
+
+type PackageDraft = { trackingNumber: string; description: string; lengthIn: string; widthIn: string; heightIn: string; grossWeightLb: string };
+const emptyPackage = (): PackageDraft => ({ trackingNumber: "", description: "", lengthIn: "", widthIn: "", heightIn: "", grossWeightLb: "" });
+const updatePackage = <K extends keyof PackageDraft,>(index: number, key: K, value: PackageDraft[K], setPackages: (update: (current: PackageDraft[]) => PackageDraft[]) => void) => setPackages(current => current.map((pkg, i) => i === index ? { ...pkg, [key]: value } : pkg));
 
 export function ManifestPage({ mode }: { mode: "prepare" | "containers" | "raw" | "digital" }) {
   const cache = useQueryClient();

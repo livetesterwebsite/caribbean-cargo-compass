@@ -16,6 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getOrder, updateOrder, createOrder } from "@/api/orders";
+import { OrderActions, addPhotos } from "@/components/app/OrderActions";
 import { AGENTS, PORTS, TODAY } from "@/mocks/data";
 import { t } from "@/i18n/en";
 
@@ -48,7 +49,7 @@ function OrderPage() {
     pickDate: order?.pickupDetails?.date ?? TODAY, startTime: order?.pickupDetails?.startTime ?? "09:00", endTime: order?.pickupDetails?.endTime ?? "12:00", instructions: order?.pickupDetails?.instructions ?? "", shipper: order?.shipper ?? "", sAddr1: order?.pickupDetails?.address ?? (order ? "1450 NW 79th St" : ""), sAddr2: order?.pickupDetails?.address2 ?? "", sCity: order?.city ?? "",
     sState: order?.state ?? "", sZip: order?.pickupDetails?.zip ?? (order ? "33147" : ""), sCountry: "USA", sCc: "+1", sPhone: order?.shipperPhone.replace("+1 ", "") ?? "", sAlt: "", sEmail: "",
     consignee: order?.consignee ?? "", cAddr1: order?.pickupDetails?.recipientAddress ?? (order ? "24 Main Street" : ""), cAddr2: "", cCity: order?.pickupDetails?.recipientCity ?? order?.port ?? "", cState: "", cZip: "", cCountry: PORTS.find((p) => p.name === order?.port)?.country ?? "Guyana",
-    cCc: "+592", cPhone: order?.consigneePhone.split(" ").slice(1).join(" ") ?? "", whatsapp: true, cAlt: "", cEmail: "", port: order?.port ?? "", agent: order?.agent ?? "",
+    cCc: "+592", cPhone: order?.consigneePhone.replace(/^\+\d+ /, "") ?? "", whatsapp: true, cAlt: "", cEmail: "", port: order?.port ?? "", agent: order?.agent ?? "",
     deliveryType: order?.deliveryType ?? "Door to Door", serviceType: order?.serviceType ?? "Ocean",
     items: order?.items ?? [{ qty: 1, commodity: "", weight: 0, cubicFeet: 0, amount: 0 }],
     pickup: order?.pickup ?? 25, handling: order?.handling ?? 15, insurance: order?.insurance ?? 0, discount: order?.discount ?? 0, collect: false, paid: order?.paid ?? 0,
@@ -59,7 +60,10 @@ function OrderPage() {
       <p className={order.hazardous ? "font-semibold text-brand-danger" : ""}>Hazardous cargo: {order.hazardous ? "YES" : "No"}</p>
       {order.warehouseNotes && <p>Warehouse notes: {order.warehouseNotes}</p>}
     </section>}
+    {order && <OrderActions order={order} />}
+    <fieldset disabled={order?.status === "Cancelled"} className="min-w-0">
     <OrderForm key={id} id={id} isNew={isNew} defaults={defaults} bol={order?.bol} status={order?.status ?? "Pending"} container={order?.container} shipDate={order?.shipDate} bookDate={order?.bookDate ?? TODAY} />
+    </fieldset>
   </>;
 }
 
@@ -87,7 +91,7 @@ function OrderForm({ id, isNew, defaults, bol, status, container, shipDate, book
     if (isNew) {
       const o = await createOrder({ bookDate: TODAY, shipDate: null, status: "Pending", shipper: d.shipper, shipperPhone: `${d.sCc} ${d.sPhone}`, city: d.sCity, state: d.sState, consignee: d.consignee, consigneePhone: `${d.cCc} ${d.cPhone}`, port: d.port, agent: d.agent || null, container: null, deliveryType: d.deliveryType, serviceType: d.serviceType as "Ocean", items: d.items, freight, pickup: d.pickup, handling: d.handling, insurance: d.insurance, discount: d.discount, paid: d.paid });
       qc.invalidateQueries({ queryKey: ["orders"] }); toast.success(`${o.bol} created`); nav({ to: "/orders/$id", params: { id: o.id } });
-    } else { await updateOrder(id, { shipper: d.shipper, consignee: d.consignee, items: d.items, freight, paid: d.paid }); qc.invalidateQueries({ queryKey: ["orders"] }); setSaveState("saved"); toast.success("Order saved"); }
+    } else { await updateOrder(id, { shipper: d.shipper, consignee: d.consignee, items: d.items, freight, paid: d.paid, shipperPhone: `${d.sCc} ${d.sPhone}`, consigneePhone: `${d.cCc} ${d.cPhone}`, port: d.port, agent: d.agent || null, deliveryType: d.deliveryType, serviceType: d.serviceType as "Ocean" | "Air", pickup: Number(d.pickup), handling: Number(d.handling), insurance: Number(d.insurance), discount: Number(d.discount) }); qc.invalidateQueries({ queryKey: ["orders"] }); setSaveState("saved"); toast.success("Order saved"); }
   }, () => toast.error("Please fix the highlighted fields"));
 
   const stepIdx = STEPS.indexOf(status);
@@ -191,7 +195,7 @@ function OrderForm({ id, isNew, defaults, bol, status, container, shipDate, book
               {errors.items?.message && <p role="alert" className="text-xs text-brand-danger">{errors.items.message}</p>}
               <label className="mt-3 flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed p-6 text-center text-sm text-muted-foreground hover:border-primary">
                 <Upload className="h-5 w-5" />Upload cargo photos<span className="text-xs">JPG or PNG, up to 10 MB</span>
-                <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => toast.success(`${e.target.files?.length ?? 0} photo(s) attached`)} />
+                <input type="file" accept="image/*" multiple className="sr-only" disabled={isNew} onChange={(e) => { addPhotos(id, Array.from(e.target.files ?? [])).then(n => { qc.invalidateQueries({ queryKey: ["order", id] }); toast.success(`${n} photo(s) saved`); }).catch((err: Error) => toast.error(err.message)); e.target.value = ""; }} />
               </label>
             </div>
           </Section>
@@ -218,9 +222,6 @@ function OrderForm({ id, isNew, defaults, bol, status, container, shipDate, book
           <span className="mr-auto flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
             {saveState === "saving" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{t.common.saving}</> : saveState === "saved" ? <><CheckCircle2 className="h-3.5 w-3.5 text-brand-success" />{t.common.savedJustNow}</> : isNew ? "Not saved yet" : "All changes saved"}
           </span>
-          <Button type="button" variant="outline" size="sm" onClick={() => toast("Printing BOL")}><Printer />Print BOLs</Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => toast("Printing labels")}><Tag />Print Labels</Button>
-          {!isNew && <Button type="button" variant="outline" size="sm" onClick={() => toast.success("BOL cloned")}><Copy />Clone BOL</Button>}
           <Button type="button" variant="outline" size="sm" asChild><Link to="/orders/$id" params={{ id: "new" }}><FilePlus />New Order</Link></Button>
           <Button type="submit" size="sm" variant="success"><Save />Save</Button>
         </div>

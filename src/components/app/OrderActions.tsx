@@ -4,6 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { cancelOrder, cloneOrder, getOrder, markPickedUp, updateOrder, type Order } from "@/api/orders";
 import { setCollect } from "@/api/fees";
+import { setCustoms } from "@/api/compliance";
+import { ContractAccept } from "./ContractAccept";
 import { useAppState } from "@/lib/app-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,6 +44,7 @@ export function OrderActions({ order }: { order: Order }) {
   const navigate = useNavigate();
   const [reason, setReason] = useState("");
   const [asking, setAsking] = useState(false);
+  const [customsNote, setCustomsNote] = useState("");
   const cancelled = order.status === "Cancelled";
   const run = async (action: () => Promise<unknown>) => {
     try { await action(); await cache.invalidateQueries(); } catch (e) { toast.error(e instanceof Error ? e.message : "Action failed"); }
@@ -58,6 +61,12 @@ export function OrderActions({ order }: { order: Order }) {
     {asking && !cancelled && <div className="flex flex-wrap gap-2">
       <Input aria-label="Cancellation reason" placeholder="Reason for cancelling" className="max-w-sm" value={reason} onChange={e => setReason(e.target.value)} />
       <Button size="sm" variant="destructive" disabled={!reason.trim()} onClick={() => run(() => cancelOrder(order.id, reason, String(role)))}>Confirm (permanent)</Button>
+    </div>}
+    <ContractAccept order={order} />
+    {!cancelled && <div className="flex flex-wrap items-center gap-2">
+      <span>Customs: <strong>{order.customs?.at(-1)?.status ?? "Not set"}</strong>{order.customs?.at(-1) ? ` (${order.customs.at(-1)!.note})` : ""}</span>
+      <Input aria-label="Customs note" placeholder="Customs note" className="max-w-xs" value={customsNote} onChange={e => setCustomsNote(e.target.value)} />
+      {(["Hold", "Cleared"] as const).map(s => <Button key={s} size="sm" variant="outline" onClick={() => run(async () => { await setCustoms(order.id, s, customsNote, String(role)); setCustomsNote(""); })}>Mark {s.toLowerCase()}</Button>)}
     </div>}
     {order.history?.length ? <ul>{order.history.map((h, i) => <li key={i}><strong>{h.status}</strong> · {new Date(h.at).toLocaleString()} · {h.user}{h.note ? ` · ${h.note}` : ""}</li>)}</ul> : <p className="text-muted-foreground">No status changes recorded yet.</p>}
     {order.photos?.length ? <div className="flex flex-wrap gap-2">{order.photos.map((p, i) => <img key={i} src={p.dataUrl} alt={p.name} className="h-20 w-20 rounded border object-cover" />)}</div> : null}

@@ -22,6 +22,7 @@ import { Route as AppLedgerRouteImport } from './routes/_app.ledger'
 import { Route as AppPortsRouteImport } from './routes/_app.ports'
 import { Route as AppRatesRouteImport } from './routes/_app.rates'
 import { Route as AppTrackRouteImport } from './routes/_app.track'
+import { Route as AppCourierBillingRouteImport } from './routes/_app.courier.billing'
 import { Route as AppDeliveriesIndexRouteImport } from './routes/_app.deliveries.index'
 import { Route as AppDeliveriesEmptiesRouteImport } from './routes/_app.deliveries.empties'
 import { Route as AppDeliveriesNewRouteImport } from './routes/_app.deliveries.new'
@@ -111,6 +112,11 @@ const AppTrackRoute = AppTrackRouteImport.update({
   id: '/track',
   path: '/track',
   getParentRoute: () => AppRoute,
+} as any)
+const AppCourierBillingRoute = AppCourierBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => AppCourierRoute,
 } as any)
 const AppDeliveriesIndexRoute = AppDeliveriesIndexRouteImport.update({
   id: '/deliveries/',
@@ -243,7 +249,7 @@ export interface FileRoutesByFullPath {
   '/$': typeof AppSplatRoute
   '/claims': typeof AppClaimsRoute
   '/companies': typeof AppCompaniesRoute
-  '/courier': typeof AppCourierRoute
+  '/courier': typeof AppCourierRouteWithChildren
   '/customers': typeof AppCustomersRoute
   '/dashboard': typeof AppDashboardRoute
   '/invoices': typeof AppInvoicesRoute
@@ -251,6 +257,7 @@ export interface FileRoutesByFullPath {
   '/ports': typeof AppPortsRoute
   '/rates': typeof AppRatesRoute
   '/track': typeof AppTrackRoute
+  '/courier/billing': typeof AppCourierBillingRoute
   '/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/deliveries/new': typeof AppDeliveriesNewRoute
   '/manifest/containers': typeof AppManifestContainersRoute
@@ -282,7 +289,7 @@ export interface FileRoutesByTo {
   '/$': typeof AppSplatRoute
   '/claims': typeof AppClaimsRoute
   '/companies': typeof AppCompaniesRoute
-  '/courier': typeof AppCourierRoute
+  '/courier': typeof AppCourierRouteWithChildren
   '/customers': typeof AppCustomersRoute
   '/dashboard': typeof AppDashboardRoute
   '/invoices': typeof AppInvoicesRoute
@@ -290,6 +297,7 @@ export interface FileRoutesByTo {
   '/ports': typeof AppPortsRoute
   '/rates': typeof AppRatesRoute
   '/track': typeof AppTrackRoute
+  '/courier/billing': typeof AppCourierBillingRoute
   '/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/deliveries/new': typeof AppDeliveriesNewRoute
   '/manifest/containers': typeof AppManifestContainersRoute
@@ -323,7 +331,7 @@ export interface FileRoutesById {
   '/_app/$': typeof AppSplatRoute
   '/_app/claims': typeof AppClaimsRoute
   '/_app/companies': typeof AppCompaniesRoute
-  '/_app/courier': typeof AppCourierRoute
+  '/_app/courier': typeof AppCourierRouteWithChildren
   '/_app/customers': typeof AppCustomersRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/invoices': typeof AppInvoicesRoute
@@ -331,6 +339,7 @@ export interface FileRoutesById {
   '/_app/ports': typeof AppPortsRoute
   '/_app/rates': typeof AppRatesRoute
   '/_app/track': typeof AppTrackRoute
+  '/_app/courier/billing': typeof AppCourierBillingRoute
   '/_app/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/_app/deliveries/new': typeof AppDeliveriesNewRoute
   '/_app/manifest/containers': typeof AppManifestContainersRoute
@@ -372,6 +381,7 @@ export interface FileRouteTypes {
     | '/ports'
     | '/rates'
     | '/track'
+    | '/courier/billing'
     | '/deliveries/empties'
     | '/deliveries/new'
     | '/manifest/containers'
@@ -411,6 +421,7 @@ export interface FileRouteTypes {
     | '/ports'
     | '/rates'
     | '/track'
+    | '/courier/billing'
     | '/deliveries/empties'
     | '/deliveries/new'
     | '/manifest/containers'
@@ -451,6 +462,7 @@ export interface FileRouteTypes {
     | '/_app/ports'
     | '/_app/rates'
     | '/_app/track'
+    | '/_app/courier/billing'
     | '/_app/deliveries/empties'
     | '/_app/deliveries/new'
     | '/_app/manifest/containers'
@@ -575,6 +587,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/track'
       preLoaderRoute: typeof AppTrackRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_app/courier/billing': {
+      id: '/_app/courier/billing'
+      path: '/billing'
+      fullPath: '/courier/billing'
+      preLoaderRoute: typeof AppCourierBillingRouteImport
+      parentRoute: typeof AppCourierRoute
     }
     '/_app/deliveries/': {
       id: '/_app/deliveries/'
@@ -754,11 +773,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppCourierRouteChildren {
+  AppCourierBillingRoute: typeof AppCourierBillingRoute
+}
+
+const AppCourierRouteChildren: AppCourierRouteChildren = {
+  AppCourierBillingRoute: AppCourierBillingRoute,
+}
+
+const AppCourierRouteWithChildren = AppCourierRoute._addFileChildren(
+  AppCourierRouteChildren,
+)
+
 interface AppRouteChildren {
   AppSplatRoute: typeof AppSplatRoute
   AppClaimsRoute: typeof AppClaimsRoute
   AppCompaniesRoute: typeof AppCompaniesRoute
-  AppCourierRoute: typeof AppCourierRoute
+  AppCourierRoute: typeof AppCourierRouteWithChildren
   AppCustomersRoute: typeof AppCustomersRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppInvoicesRoute: typeof AppInvoicesRoute
@@ -797,7 +828,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSplatRoute: AppSplatRoute,
   AppClaimsRoute: AppClaimsRoute,
   AppCompaniesRoute: AppCompaniesRoute,
-  AppCourierRoute: AppCourierRoute,
+  AppCourierRoute: AppCourierRouteWithChildren,
   AppCustomersRoute: AppCustomersRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppInvoicesRoute: AppInvoicesRoute,

@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppSplatRouteImport } from './routes/_app.$'
 import { Route as AppClaimsRouteImport } from './routes/_app.claims'
 import { Route as AppCompaniesRouteImport } from './routes/_app.companies'
+import { Route as AppCourierRouteImport } from './routes/_app.courier'
 import { Route as AppCustomersRouteImport } from './routes/_app.customers'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppInvoicesRouteImport } from './routes/_app.invoices'
@@ -32,6 +33,7 @@ import { Route as AppManifestSailingsRouteImport } from './routes/_app.manifest.
 import { Route as AppMyDocumentsRouteImport } from './routes/_app.my.documents'
 import { Route as AppMyInvoicesRouteImport } from './routes/_app.my.invoices'
 import { Route as AppMyPickupRouteImport } from './routes/_app.my.pickup'
+import { Route as AppMyPrealertsRouteImport } from './routes/_app.my.prealerts'
 import { Route as AppMyProfileRouteImport } from './routes/_app.my.profile'
 import { Route as AppMyShipmentsRouteImport } from './routes/_app.my.shipments'
 import { Route as AppOrdersIndexRouteImport } from './routes/_app.orders.index'
@@ -68,6 +70,11 @@ const AppClaimsRoute = AppClaimsRouteImport.update({
 const AppCompaniesRoute = AppCompaniesRouteImport.update({
   id: '/companies',
   path: '/companies',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCourierRoute = AppCourierRouteImport.update({
+  id: '/courier',
+  path: '/courier',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCustomersRoute = AppCustomersRouteImport.update({
@@ -160,6 +167,11 @@ const AppMyPickupRoute = AppMyPickupRouteImport.update({
   path: '/my/pickup',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMyPrealertsRoute = AppMyPrealertsRouteImport.update({
+  id: '/my/prealerts',
+  path: '/my/prealerts',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMyProfileRoute = AppMyProfileRouteImport.update({
   id: '/my/profile',
   path: '/my/profile',
@@ -231,6 +243,7 @@ export interface FileRoutesByFullPath {
   '/$': typeof AppSplatRoute
   '/claims': typeof AppClaimsRoute
   '/companies': typeof AppCompaniesRoute
+  '/courier': typeof AppCourierRoute
   '/customers': typeof AppCustomersRoute
   '/dashboard': typeof AppDashboardRoute
   '/invoices': typeof AppInvoicesRoute
@@ -248,6 +261,7 @@ export interface FileRoutesByFullPath {
   '/my/documents': typeof AppMyDocumentsRoute
   '/my/invoices': typeof AppMyInvoicesRoute
   '/my/pickup': typeof AppMyPickupRoute
+  '/my/prealerts': typeof AppMyPrealertsRoute
   '/my/profile': typeof AppMyProfileRoute
   '/my/shipments': typeof AppMyShipmentsRoute
   '/orders/$id': typeof AppOrdersIdRoute
@@ -268,6 +282,7 @@ export interface FileRoutesByTo {
   '/$': typeof AppSplatRoute
   '/claims': typeof AppClaimsRoute
   '/companies': typeof AppCompaniesRoute
+  '/courier': typeof AppCourierRoute
   '/customers': typeof AppCustomersRoute
   '/dashboard': typeof AppDashboardRoute
   '/invoices': typeof AppInvoicesRoute
@@ -285,6 +300,7 @@ export interface FileRoutesByTo {
   '/my/documents': typeof AppMyDocumentsRoute
   '/my/invoices': typeof AppMyInvoicesRoute
   '/my/pickup': typeof AppMyPickupRoute
+  '/my/prealerts': typeof AppMyPrealertsRoute
   '/my/profile': typeof AppMyProfileRoute
   '/my/shipments': typeof AppMyShipmentsRoute
   '/orders/$id': typeof AppOrdersIdRoute
@@ -307,6 +323,7 @@ export interface FileRoutesById {
   '/_app/$': typeof AppSplatRoute
   '/_app/claims': typeof AppClaimsRoute
   '/_app/companies': typeof AppCompaniesRoute
+  '/_app/courier': typeof AppCourierRoute
   '/_app/customers': typeof AppCustomersRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/invoices': typeof AppInvoicesRoute
@@ -324,6 +341,7 @@ export interface FileRoutesById {
   '/_app/my/documents': typeof AppMyDocumentsRoute
   '/_app/my/invoices': typeof AppMyInvoicesRoute
   '/_app/my/pickup': typeof AppMyPickupRoute
+  '/_app/my/prealerts': typeof AppMyPrealertsRoute
   '/_app/my/profile': typeof AppMyProfileRoute
   '/_app/my/shipments': typeof AppMyShipmentsRoute
   '/_app/orders/$id': typeof AppOrdersIdRoute
@@ -346,6 +364,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/claims'
     | '/companies'
+    | '/courier'
     | '/customers'
     | '/dashboard'
     | '/invoices'
@@ -363,6 +382,7 @@ export interface FileRouteTypes {
     | '/my/documents'
     | '/my/invoices'
     | '/my/pickup'
+    | '/my/prealerts'
     | '/my/profile'
     | '/my/shipments'
     | '/orders/$id'
@@ -383,6 +403,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/claims'
     | '/companies'
+    | '/courier'
     | '/customers'
     | '/dashboard'
     | '/invoices'
@@ -400,6 +421,7 @@ export interface FileRouteTypes {
     | '/my/documents'
     | '/my/invoices'
     | '/my/pickup'
+    | '/my/prealerts'
     | '/my/profile'
     | '/my/shipments'
     | '/orders/$id'
@@ -421,6 +443,7 @@ export interface FileRouteTypes {
     | '/_app/$'
     | '/_app/claims'
     | '/_app/companies'
+    | '/_app/courier'
     | '/_app/customers'
     | '/_app/dashboard'
     | '/_app/invoices'
@@ -438,6 +461,7 @@ export interface FileRouteTypes {
     | '/_app/my/documents'
     | '/_app/my/invoices'
     | '/_app/my/pickup'
+    | '/_app/my/prealerts'
     | '/_app/my/profile'
     | '/_app/my/shipments'
     | '/_app/orders/$id'
@@ -494,6 +518,13 @@ declare module '@tanstack/react-router' {
       path: '/companies'
       fullPath: '/companies'
       preLoaderRoute: typeof AppCompaniesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/courier': {
+      id: '/_app/courier'
+      path: '/courier'
+      fullPath: '/courier'
+      preLoaderRoute: typeof AppCourierRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/customers': {
@@ -622,6 +653,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMyPickupRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/my/prealerts': {
+      id: '/_app/my/prealerts'
+      path: '/my/prealerts'
+      fullPath: '/my/prealerts'
+      preLoaderRoute: typeof AppMyPrealertsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/my/profile': {
       id: '/_app/my/profile'
       path: '/my/profile'
@@ -720,6 +758,7 @@ interface AppRouteChildren {
   AppSplatRoute: typeof AppSplatRoute
   AppClaimsRoute: typeof AppClaimsRoute
   AppCompaniesRoute: typeof AppCompaniesRoute
+  AppCourierRoute: typeof AppCourierRoute
   AppCustomersRoute: typeof AppCustomersRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppInvoicesRoute: typeof AppInvoicesRoute
@@ -737,6 +776,7 @@ interface AppRouteChildren {
   AppMyDocumentsRoute: typeof AppMyDocumentsRoute
   AppMyInvoicesRoute: typeof AppMyInvoicesRoute
   AppMyPickupRoute: typeof AppMyPickupRoute
+  AppMyPrealertsRoute: typeof AppMyPrealertsRoute
   AppMyProfileRoute: typeof AppMyProfileRoute
   AppMyShipmentsRoute: typeof AppMyShipmentsRoute
   AppOrdersIdRoute: typeof AppOrdersIdRoute
@@ -757,6 +797,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSplatRoute: AppSplatRoute,
   AppClaimsRoute: AppClaimsRoute,
   AppCompaniesRoute: AppCompaniesRoute,
+  AppCourierRoute: AppCourierRoute,
   AppCustomersRoute: AppCustomersRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppInvoicesRoute: AppInvoicesRoute,
@@ -774,6 +815,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMyDocumentsRoute: AppMyDocumentsRoute,
   AppMyInvoicesRoute: AppMyInvoicesRoute,
   AppMyPickupRoute: AppMyPickupRoute,
+  AppMyPrealertsRoute: AppMyPrealertsRoute,
   AppMyProfileRoute: AppMyProfileRoute,
   AppMyShipmentsRoute: AppMyShipmentsRoute,
   AppOrdersIdRoute: AppOrdersIdRoute,

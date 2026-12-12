@@ -22,6 +22,7 @@ import { Route as AppPortsRouteImport } from './routes/_app.ports'
 import { Route as AppRatesRouteImport } from './routes/_app.rates'
 import { Route as AppTrackRouteImport } from './routes/_app.track'
 import { Route as AppDeliveriesIndexRouteImport } from './routes/_app.deliveries.index'
+import { Route as AppDeliveriesEmptiesRouteImport } from './routes/_app.deliveries.empties'
 import { Route as AppDeliveriesNewRouteImport } from './routes/_app.deliveries.new'
 import { Route as AppManifestContainersRouteImport } from './routes/_app.manifest.containers'
 import { Route as AppManifestDigitalRouteImport } from './routes/_app.manifest.digital'
@@ -107,6 +108,11 @@ const AppTrackRoute = AppTrackRouteImport.update({
 const AppDeliveriesIndexRoute = AppDeliveriesIndexRouteImport.update({
   id: '/deliveries/',
   path: '/deliveries/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDeliveriesEmptiesRoute = AppDeliveriesEmptiesRouteImport.update({
+  id: '/deliveries/empties',
+  path: '/deliveries/empties',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDeliveriesNewRoute = AppDeliveriesNewRouteImport.update({
@@ -232,6 +238,7 @@ export interface FileRoutesByFullPath {
   '/ports': typeof AppPortsRoute
   '/rates': typeof AppRatesRoute
   '/track': typeof AppTrackRoute
+  '/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/deliveries/new': typeof AppDeliveriesNewRoute
   '/manifest/containers': typeof AppManifestContainersRoute
   '/manifest/digital': typeof AppManifestDigitalRoute
@@ -268,6 +275,7 @@ export interface FileRoutesByTo {
   '/ports': typeof AppPortsRoute
   '/rates': typeof AppRatesRoute
   '/track': typeof AppTrackRoute
+  '/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/deliveries/new': typeof AppDeliveriesNewRoute
   '/manifest/containers': typeof AppManifestContainersRoute
   '/manifest/digital': typeof AppManifestDigitalRoute
@@ -306,6 +314,7 @@ export interface FileRoutesById {
   '/_app/ports': typeof AppPortsRoute
   '/_app/rates': typeof AppRatesRoute
   '/_app/track': typeof AppTrackRoute
+  '/_app/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/_app/deliveries/new': typeof AppDeliveriesNewRoute
   '/_app/manifest/containers': typeof AppManifestContainersRoute
   '/_app/manifest/digital': typeof AppManifestDigitalRoute
@@ -344,6 +353,7 @@ export interface FileRouteTypes {
     | '/ports'
     | '/rates'
     | '/track'
+    | '/deliveries/empties'
     | '/deliveries/new'
     | '/manifest/containers'
     | '/manifest/digital'
@@ -380,6 +390,7 @@ export interface FileRouteTypes {
     | '/ports'
     | '/rates'
     | '/track'
+    | '/deliveries/empties'
     | '/deliveries/new'
     | '/manifest/containers'
     | '/manifest/digital'
@@ -417,6 +428,7 @@ export interface FileRouteTypes {
     | '/_app/ports'
     | '/_app/rates'
     | '/_app/track'
+    | '/_app/deliveries/empties'
     | '/_app/deliveries/new'
     | '/_app/manifest/containers'
     | '/_app/manifest/digital'
@@ -538,6 +550,13 @@ declare module '@tanstack/react-router' {
       path: '/deliveries'
       fullPath: '/deliveries/'
       preLoaderRoute: typeof AppDeliveriesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/deliveries/empties': {
+      id: '/_app/deliveries/empties'
+      path: '/deliveries/empties'
+      fullPath: '/deliveries/empties'
+      preLoaderRoute: typeof AppDeliveriesEmptiesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/deliveries/new': {
@@ -708,6 +727,7 @@ interface AppRouteChildren {
   AppPortsRoute: typeof AppPortsRoute
   AppRatesRoute: typeof AppRatesRoute
   AppTrackRoute: typeof AppTrackRoute
+  AppDeliveriesEmptiesRoute: typeof AppDeliveriesEmptiesRoute
   AppDeliveriesNewRoute: typeof AppDeliveriesNewRoute
   AppManifestContainersRoute: typeof AppManifestContainersRoute
   AppManifestDigitalRoute: typeof AppManifestDigitalRoute
@@ -744,6 +764,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPortsRoute: AppPortsRoute,
   AppRatesRoute: AppRatesRoute,
   AppTrackRoute: AppTrackRoute,
+  AppDeliveriesEmptiesRoute: AppDeliveriesEmptiesRoute,
   AppDeliveriesNewRoute: AppDeliveriesNewRoute,
   AppManifestContainersRoute: AppManifestContainersRoute,
   AppManifestDigitalRoute: AppManifestDigitalRoute,

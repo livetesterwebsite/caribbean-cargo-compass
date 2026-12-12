@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { cancelOrder, cloneOrder, getOrder, markPickedUp, updateOrder, type Order } from "@/api/orders";
+import { setCollect } from "@/api/fees";
 import { useAppState } from "@/lib/app-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,6 +51,7 @@ export function OrderActions({ order }: { order: Order }) {
       {order.status === "Pending" && <Button size="sm" onClick={() => run(() => markPickedUp(order.id, String(role)))}>Mark picked up</Button>}
       <Button size="sm" variant="outline" onClick={() => print(order.bol, bolHtml(order))}>Print BOL</Button>
       <Button size="sm" variant="outline" disabled={cancelled} onClick={() => print(order.bol, labelsHtml(order))}>Print labels</Button>
+      {!cancelled && ["Pending", "Picked Up", "In Warehouse", "In Container"].includes(order.status) && <Button size="sm" variant="outline" onClick={() => run(() => setCollect(order.id, !order.collect))}>{order.collect ? `Collect shipment (fee $${(order.collectFee ?? 0).toFixed(2)}): switch off` : "Make collect shipment"}</Button>}
       <Button size="sm" variant="outline" onClick={() => run(async () => { const copy = await cloneOrder(order.id); toast.success(`${copy.bol} created`); await navigate({ to: "/orders/$id", params: { id: copy.id } }); })}>Clone BOL</Button>
       {!cancelled && order.status !== "Shipped" && order.status !== "Arrived" && order.status !== "Delivered" && <Button size="sm" variant="ghost" onClick={() => setAsking(!asking)}>Cancel BOL</Button>}
     </div>

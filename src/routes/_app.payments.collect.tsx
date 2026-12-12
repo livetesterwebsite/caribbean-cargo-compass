@@ -3,8 +3,8 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Wallet } from "lucide-react";
-import { getOrders, updateOrder } from "@/api/orders";
-import { createPayment } from "@/api/payments";
+import { getOrders } from "@/api/orders";
+import { recordPayment } from "@/api/payments";
 import { PageHeader } from "@/components/app/PageHeader";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ function Page() {
   const amt = Number(amount) || 0;
   const invalid = !o || amt <= 0 || amt > balance || o.status === "Cancelled";
   const save = useMutation({
-    mutationFn: async () => { const p = await createPayment({ date, hour: new Date().getHours(), amount: amt, bol: o!.bol, type, user: "You", deliveryId: null, port: o!.port }); await updateOrder(o!.id, { paid: o!.paid + amt }); return p; },
+    mutationFn: async () => recordPayment(o!.id, amt, type, date),
     onSuccess: async p => { await Promise.all([cache.invalidateQueries({ queryKey: ["orders"] }), cache.invalidateQueries({ queryKey: ["payments/"] })]); setReceipt(p.id); setAmount(""); toast.success(`Payment ${p.id} saved`); },
   });
   const row = (k: string, v: React.ReactNode) => <div><dt className="text-xs text-muted-foreground">{k}</dt><dd className="mt-1 font-medium break-words">{v}</dd></div>;

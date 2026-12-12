@@ -210,7 +210,7 @@ function OrderForm({ id, isNew, defaults, bol, status, container, shipDate, book
               ))}
               <label className="flex items-center gap-2"><Checkbox checked={v.collect} onCheckedChange={(x) => form.setValue("collect", !!x)} />Collect at destination</label>
               <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Total</dt><dd>${total.toFixed(2)}</dd></div>
-              <div className="flex items-center justify-between gap-2"><dt>Paid</dt><dd><Input aria-label="Paid" type="number" step="0.01" className="h-8 w-28 text-right" {...register("paid")} /></dd></div>
+              <div className="flex items-center justify-between gap-2"><dt>Paid</dt><dd><Input aria-label="Paid" type="number" step="0.01" className="h-8 w-28 text-right"  readOnly {...register("paid")} /></dd></div>
               <div className={`flex justify-between rounded-lg px-3 py-2 font-semibold ${balance > 0 ? "bg-brand-danger-tint text-brand-danger" : "bg-brand-success-tint text-brand-success"}`}><dt>Balance</dt><dd>${balance.toFixed(2)}</dd></div>
             </dl>
           </Section>

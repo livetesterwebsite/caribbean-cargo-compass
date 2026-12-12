@@ -39,6 +39,7 @@ import { Route as AppPaymentsCollectRouteImport } from './routes/_app.payments.c
 import { Route as AppWarehouseLabelScanRouteImport } from './routes/_app.warehouse.label-scan'
 import { Route as AppWarehouseReceiptRouteImport } from './routes/_app.warehouse.receipt'
 import { Route as AppWarehouseReceiptsRouteImport } from './routes/_app.warehouse.receipts'
+import { Route as AppWarehouseStorageRouteImport } from './routes/_app.warehouse.storage'
 import { Route as AppWarehouseTalliesRouteImport } from './routes/_app.warehouse.tallies'
 import { Route as AppWarehouseTallyRouteImport } from './routes/_app.warehouse.tally'
 
@@ -191,6 +192,11 @@ const AppWarehouseReceiptsRoute = AppWarehouseReceiptsRouteImport.update({
   path: '/warehouse/receipts',
   getParentRoute: () => AppRoute,
 } as any)
+const AppWarehouseStorageRoute = AppWarehouseStorageRouteImport.update({
+  id: '/warehouse/storage',
+  path: '/warehouse/storage',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppWarehouseTalliesRoute = AppWarehouseTalliesRouteImport.update({
   id: '/warehouse/tallies',
   path: '/warehouse/tallies',
@@ -229,6 +235,7 @@ export interface FileRoutesByFullPath {
   '/warehouse/label-scan': typeof AppWarehouseLabelScanRoute
   '/warehouse/receipt': typeof AppWarehouseReceiptRoute
   '/warehouse/receipts': typeof AppWarehouseReceiptsRoute
+  '/warehouse/storage': typeof AppWarehouseStorageRoute
   '/warehouse/tallies': typeof AppWarehouseTalliesRoute
   '/warehouse/tally': typeof AppWarehouseTallyRoute
   '/deliveries/': typeof AppDeliveriesIndexRoute
@@ -262,6 +269,7 @@ export interface FileRoutesByTo {
   '/warehouse/label-scan': typeof AppWarehouseLabelScanRoute
   '/warehouse/receipt': typeof AppWarehouseReceiptRoute
   '/warehouse/receipts': typeof AppWarehouseReceiptsRoute
+  '/warehouse/storage': typeof AppWarehouseStorageRoute
   '/warehouse/tallies': typeof AppWarehouseTalliesRoute
   '/warehouse/tally': typeof AppWarehouseTallyRoute
   '/deliveries': typeof AppDeliveriesIndexRoute
@@ -297,6 +305,7 @@ export interface FileRoutesById {
   '/_app/warehouse/label-scan': typeof AppWarehouseLabelScanRoute
   '/_app/warehouse/receipt': typeof AppWarehouseReceiptRoute
   '/_app/warehouse/receipts': typeof AppWarehouseReceiptsRoute
+  '/_app/warehouse/storage': typeof AppWarehouseStorageRoute
   '/_app/warehouse/tallies': typeof AppWarehouseTalliesRoute
   '/_app/warehouse/tally': typeof AppWarehouseTallyRoute
   '/_app/deliveries/': typeof AppDeliveriesIndexRoute
@@ -332,6 +341,7 @@ export interface FileRouteTypes {
     | '/warehouse/label-scan'
     | '/warehouse/receipt'
     | '/warehouse/receipts'
+    | '/warehouse/storage'
     | '/warehouse/tallies'
     | '/warehouse/tally'
     | '/deliveries/'
@@ -365,6 +375,7 @@ export interface FileRouteTypes {
     | '/warehouse/label-scan'
     | '/warehouse/receipt'
     | '/warehouse/receipts'
+    | '/warehouse/storage'
     | '/warehouse/tallies'
     | '/warehouse/tally'
     | '/deliveries'
@@ -399,6 +410,7 @@ export interface FileRouteTypes {
     | '/_app/warehouse/label-scan'
     | '/_app/warehouse/receipt'
     | '/_app/warehouse/receipts'
+    | '/_app/warehouse/storage'
     | '/_app/warehouse/tallies'
     | '/_app/warehouse/tally'
     | '/_app/deliveries/'
@@ -623,6 +635,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWarehouseReceiptsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/warehouse/storage': {
+      id: '/_app/warehouse/storage'
+      path: '/warehouse/storage'
+      fullPath: '/warehouse/storage'
+      preLoaderRoute: typeof AppWarehouseStorageRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/warehouse/tallies': {
       id: '/_app/warehouse/tallies'
       path: '/warehouse/tallies'
@@ -666,6 +685,7 @@ interface AppRouteChildren {
   AppWarehouseLabelScanRoute: typeof AppWarehouseLabelScanRoute
   AppWarehouseReceiptRoute: typeof AppWarehouseReceiptRoute
   AppWarehouseReceiptsRoute: typeof AppWarehouseReceiptsRoute
+  AppWarehouseStorageRoute: typeof AppWarehouseStorageRoute
   AppWarehouseTalliesRoute: typeof AppWarehouseTalliesRoute
   AppWarehouseTallyRoute: typeof AppWarehouseTallyRoute
   AppDeliveriesIndexRoute: typeof AppDeliveriesIndexRoute
@@ -699,6 +719,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppWarehouseLabelScanRoute: AppWarehouseLabelScanRoute,
   AppWarehouseReceiptRoute: AppWarehouseReceiptRoute,
   AppWarehouseReceiptsRoute: AppWarehouseReceiptsRoute,
+  AppWarehouseStorageRoute: AppWarehouseStorageRoute,
   AppWarehouseTalliesRoute: AppWarehouseTalliesRoute,
   AppWarehouseTallyRoute: AppWarehouseTallyRoute,
   AppDeliveriesIndexRoute: AppDeliveriesIndexRoute,

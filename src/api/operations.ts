@@ -1,4 +1,5 @@
 import { delay } from "./_client";
+import { onCustomsHold } from "./compliance";
 import { checkLoad, type ContainerSize, type LoadType } from "./capacity";
 import { isOpen, sailings } from "./sailings";
 import { logStatus } from "./orders";
@@ -139,6 +140,8 @@ export function prepareContainer(request: Omit<Container, "id" | "status">) {
   const input = sailing ? { ...request, vessel: `${sailing.vessel} ${sailing.voyage}`, etd: sailing.etd, eta: sailing.eta } : request;
   const cargo = input.orderIds.map(id => orders.find(o => o.id === id));
   if (!cargo.length || cargo.some(o => !o || o.status !== "In Warehouse" || o.port !== input.port || o.container)) throw new Error("Select unassigned warehouse cargo for the destination port.");
+  const held = cargo.find(o => o && onCustomsHold(o));
+  if (held) throw new Error(`${held.bol} is on customs hold.`);
   const load = checkLoad(input.size ?? "40ft", input.loadType ?? "LCL", cargo.flatMap(o => o ? [o] : []));
   if (load.problem) throw new Error(load.problem);
   if (containers.some(c => c.number.toUpperCase() === input.number.toUpperCase())) throw new Error("This container number is already in use.");
@@ -151,6 +154,8 @@ export function prepareContainer(request: Omit<Container, "id" | "status">) {
 export function shipContainer(id: string) {
   const container = containers.find(c => c.id === id);
   if (!container) throw new Error("Container not found.");
+  const heldBol = orders.find(o => container.orderIds.includes(o.id) && o.status !== "Cancelled" && onCustomsHold(o));
+  if (heldBol) throw new Error(`${heldBol.bol} is on customs hold.`);
   if (container.status !== "Draft") throw new Error("Only a draft container can be shipped.");
   if (!container.orderIds.some(isActive)) throw new Error("This container has no active BOLs.");
   container.status = "Shipped";

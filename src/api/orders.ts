@@ -36,6 +36,6 @@ export function cancelOrder(id: string, reason: string, user: string) {
 }
 /** A clone is a new pending BOL: no payments, container, receipt, photos or history. */
 export function cloneOrder(id: string) {
-  const { id: _id, bol: _bol, history: _h, storageFee: _s, collect: _c, collectFee: _f, photos: _p, pickupDetails, warehouseReceiptId: _w, warehouseNotes: _n, ...copy } = find(id);
+  const { id: _id, bol: _bol, history: _h, contract: _k, customs: _u, storageFee: _s, collect: _c, collectFee: _f, photos: _p, pickupDetails, warehouseReceiptId: _w, warehouseNotes: _n, ...copy } = find(id);
   return createOrder({ ...copy, items: copy.items.map(i => ({ ...i, trackingNumber: undefined })), ...(pickupDetails ? { pickupDetails: { ...pickupDetails, photos: [] } } : {}), status: "Pending", bookDate: new Date().toISOString().slice(0, 10), shipDate: null, container: null, paid: 0 });
 }

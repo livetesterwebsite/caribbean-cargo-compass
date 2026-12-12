@@ -3,7 +3,7 @@ import { orders, type Order } from "@/mocks/data";
 export type { Order };
 export const getOrders = () => delay(orders);
 export const getOrder = (id: string) => delay(orders.find((o) => o.id === id || o.bol === id) ?? null);
-export const createOrder = (o: Omit<Order, "id" | "bol">) => { const n = { ...o, id: String(orders.length + 1), bol: `BOL-${26000 + orders.length}` } as Order; orders.unshift(n); return delay(n); };
+export const createOrder = (o: Omit<Order, "id" | "bol">) => { const n = { ...o, paid: 0, id: String(orders.length + 1), bol: `BOL-${26000 + orders.length}` } as Order; orders.unshift(n); return delay(n); };
 export function logStatus(o: Order, status: Order["status"], user = "Staff", note?: string) {
   if (o.status === "Cancelled") throw new Error("A cancelled BOL cannot be changed.");
   o.status = status;
@@ -14,7 +14,7 @@ const find = (id: string) => { const o = orders.find(x => x.id === id); if (!o) 
 export const updateOrder = (id: string, patch: Partial<Order>) => {
   const o = find(id);
   if (o.status === "Cancelled") throw new Error("A cancelled BOL cannot be changed.");
-  const { status, history: _history, bol: _bol, id: _id, ...rest } = patch;
+  const { status, history: _history, bol: _bol, id: _id, paid: _paid, ...rest } = patch; // paid changes only through payments
   Object.assign(o, rest);
   if (status && status !== o.status) logStatus(o, status);
   return delay(o);

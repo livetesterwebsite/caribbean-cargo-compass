@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Package } from "lucide-react";
 import { PageHeader } from "@/components/app/PageHeader";
+import { ContractAccept } from "@/components/app/ContractAccept";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -49,6 +50,8 @@ function Page() {
           <ul className="mt-1 text-sm">{inv.lines.map((l, i) => <li key={i} className="flex justify-between py-0.5"><span>{l.label}</span><span>{money(l.amount)}</span></li>)}<li className="flex justify-between border-t pt-1 font-semibold"><span>Total</span><span>{money(inv.total)}</span></li><li className="flex justify-between font-semibold"><span>Balance</span><span>{money(inv.balance)}</span></li></ul>
           <h3 className="mt-5 font-semibold">Payments</h3>
           {mine.length ? <ul className="mt-1 text-sm">{mine.map((p) => <li key={p.id} className="flex justify-between py-0.5"><span>{p.date} · {p.type}</span><span>{money(p.amount)}</span></li>)}</ul> : <p className="text-sm text-muted-foreground">No payments yet.</p>}
+          <h3 className="mt-5 font-semibold">Contract of carriage</h3>
+          <ContractAccept order={open} />
           <h3 className="mt-5 font-semibold">Documents</h3>
           <p className="text-sm text-muted-foreground">BOL, receipt and arrival notice are in Documents.</p>
         </>;

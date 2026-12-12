@@ -36,6 +36,7 @@ export const NAV: Record<Role, NavGroup[]> = {
       { title: "Deliveries", url: "/deliveries", icon: Truck, children: [
         { title: "New Delivery", url: "/deliveries/new" },
         { title: "Deliveries List", url: "/deliveries" },
+        { title: "Empties & Stock", url: "/deliveries/empties" },
       ]},
       { title: "Warehouse", url: "/warehouse", icon: Warehouse, children: [
         { title: "Receipt", url: "/warehouse/receipt" },

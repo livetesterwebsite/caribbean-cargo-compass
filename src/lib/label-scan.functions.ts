@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { customers } from "@/mocks/data";
+import { enforceAiLimit, validImage } from "./ai-guard";
 
 export interface LabelScanResult {
   extracted: { name: string | null; accountNumber: string | null; phone: string | null; email: string | null; address: string | null; trackingNumber: string | null };
@@ -16,10 +17,11 @@ const digits = (s: string | null) => (s ?? "").replace(/\D/g, "");
 
 export const scanPackageLabel = createServerFn({ method: "POST" })
   .inputValidator((input: { image: string }) => {
-    if (!/^data:image\/(png|jpe?g|webp);base64,/.test(input.image) || input.image.length > 8_000_000) throw new Error("Upload a PNG, JPG or WebP photo under 6 MB.");
+    if (!validImage(input.image)) throw new Error("Upload a PNG, JPG or WebP photo under 6 MB.");
     return input;
   })
   .handler(async ({ data }): Promise<LabelScanResult> => {
+    await enforceAiLimit();
     const { generateResponse, GatewayError } = await import("@lovable.dev/ai-gateway");
     let raw = "";
     try {

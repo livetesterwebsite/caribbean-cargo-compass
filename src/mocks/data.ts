@@ -61,11 +61,8 @@ export const orders: Order[] = Array.from({ length: 120 }, (_, i) => {
 export const orderTotal = (o: Pick<Order, "freight" | "pickup" | "handling" | "insurance" | "discount">) => o.freight + o.pickup + o.handling + o.insurance - o.discount;
 
 export interface Payment { id: string; date: string; hour: number; amount: number; bol: string; type: string; user: string; deliveryId: string | null; port: string }
-export const payments: Payment[] = Array.from({ length: 180 }, (_, i) => {
-  const o = pick(orders);
-  return { id: `PAY-${9000 + i}`, date: addDays(-int(0, 45)), hour: int(8, 18), amount: int(40, 900), bol: o.bol, type: pick(["Cash", "Card", "Bank Transfer", "Cheque", "Mobile Money"]),
-    user: pick(["Marcus T.", "Kezia S.", "Andre W."]), deliveryId: rnd() > 0.6 ? `DLV-${int(300, 899)}` : null, port: o.port };
-});
+// One payment per paid BOL, so history and balances agree from the start.
+export const payments: Payment[] = orders.filter(o => o.paid > 0).map((o, i) => ({ id: `PAY-${9000 + i}`, date: o.bookDate, hour: 8 + (i % 10), amount: o.paid, bol: o.bol, type: ["Cash", "Card", "Zelle"][i % 3]!, user: "Staff", deliveryId: null, port: o.port }));
 
 export interface Company { id: string; name: string; plan: "Starter" | "Growth" | "Enterprise"; usage: number; status: "Active" | "Trial" | "Suspended"; orders: number; ports: string[] }
 export const companies: Company[] = [

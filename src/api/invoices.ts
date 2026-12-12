@@ -25,6 +25,8 @@ export function toInvoice(o: Order, today = TODAY): Invoice {
     ...(o.pickup ? [{ label: "Pickup", amount: o.pickup }] : []),
     { label: "Handling", amount: o.handling },
     ...(o.insurance ? [{ label: "Insurance", amount: o.insurance }] : []),
+    ...(o.storageFee ? [{ label: "Storage", amount: o.storageFee }] : []),
+    ...(o.collectFee ? [{ label: "Collect fee", amount: o.collectFee }] : []),
     ...(o.discount ? [{ label: "Discount (credit)", amount: -o.discount }] : []),
   ];
   return { id: `INV-${o.bol.slice(4)}`, orderId: o.id, bol: o.bol, customer: o.shipper, phone: o.shipperPhone, issued: o.bookDate, due, status: invoiceStatus(o, total, daysPastDue), lines, total, paid: o.paid, balance: Math.max(0, total - o.paid), daysPastDue };

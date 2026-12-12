@@ -1,4 +1,5 @@
 import { delay } from "./_client";
+import { collectFeeFor } from "./fee-settings";
 import { orders, type Order } from "@/mocks/data";
 export type { Order };
 export const getOrders = () => delay(orders);
@@ -16,6 +17,7 @@ export const updateOrder = (id: string, patch: Partial<Order>) => {
   if (o.status === "Cancelled") throw new Error("A cancelled BOL cannot be changed.");
   const { status, history: _history, bol: _bol, id: _id, paid: _paid, ...rest } = patch; // paid changes only through payments
   Object.assign(o, rest);
+  if (o.collect) o.collectFee = collectFeeFor(o);
   if (status && status !== o.status) logStatus(o, status);
   return delay(o);
 };
@@ -34,6 +36,6 @@ export function cancelOrder(id: string, reason: string, user: string) {
 }
 /** A clone is a new pending BOL: no payments, container, receipt, photos or history. */
 export function cloneOrder(id: string) {
-  const { id: _id, bol: _bol, history: _h, photos: _p, pickupDetails, warehouseReceiptId: _w, warehouseNotes: _n, ...copy } = find(id);
+  const { id: _id, bol: _bol, history: _h, storageFee: _s, collect: _c, collectFee: _f, photos: _p, pickupDetails, warehouseReceiptId: _w, warehouseNotes: _n, ...copy } = find(id);
   return createOrder({ ...copy, items: copy.items.map(i => ({ ...i, trackingNumber: undefined })), ...(pickupDetails ? { pickupDetails: { ...pickupDetails, photos: [] } } : {}), status: "Pending", bookDate: new Date().toISOString().slice(0, 10), shipDate: null, container: null, paid: 0 });
 }

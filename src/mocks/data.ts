@@ -33,6 +33,7 @@ export interface Order {
   shipper: string; shipperPhone: string; city: string; state: string; consignee: string; consigneePhone: string;
   port: string; agent: string | null; container: string | null; deliveryType: string; serviceType: "Ocean" | "Air";
   items: OrderItem[]; freight: number; pickup: number; handling: number; insurance: number; discount: number; paid: number;
+  storageFee?: number; collect?: boolean; collectFee?: number;
   history?: { status: OrderStatus; at: string; user: string; note?: string }[]; photos?: { name: string; dataUrl: string }[];
   warehouseReceiptId?: string; portOfLoading?: string; hazardous?: boolean; warehouseNotes?: string;
   pickupDetails?: { date: string; startTime: string; endTime: string; address: string; address2: string; zip: string; instructions: string; recipientAddress: string; recipientCity: string; photos: { name: string; dataUrl: string }[] };
@@ -58,7 +59,7 @@ export const orders: Order[] = Array.from({ length: 120 }, (_, i) => {
     items, freight, pickup, handling, insurance, discount, paid,
   };
 });
-export const orderTotal = (o: Pick<Order, "freight" | "pickup" | "handling" | "insurance" | "discount">) => o.freight + o.pickup + o.handling + o.insurance - o.discount;
+export const orderTotal = (o: Pick<Order, "freight" | "pickup" | "handling" | "insurance" | "discount" | "storageFee" | "collectFee">) => o.freight + o.pickup + o.handling + o.insurance - o.discount + (o.storageFee ?? 0) + (o.collectFee ?? 0);
 
 export interface Payment { id: string; date: string; hour: number; amount: number; bol: string; type: string; user: string; deliveryId: string | null; port: string }
 // One payment per paid BOL, so history and balances agree from the start.

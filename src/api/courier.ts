@@ -9,8 +9,8 @@ export function setCourierEnabled(enabled: boolean) { courierSettings.enabled = 
 const requireEnabled = () => { if (!courierSettings.enabled) throw new Error("The courier service is switched off."); };
 
 export interface CourierAccount { number: string; name: string; email: string; phone: string; country: string; created: string }
-export interface PreAlert { id: string; account: string; retailer: string; tracking: string; description: string; value: number; invoiceName: string; invoiceData: string; status: "Expected" | "Received" | "Cancelled"; created: string }
-export interface CourierPackage { id: string; tracking: string; account: string | null; weightLb: number; note: string; received: string; preAlertId: string | null }
+export interface PreAlert { id: string; account: string; retailer: string; tracking: string; description: string; value: number; insure: boolean; invoiceName: string; invoiceData: string; status: "Expected" | "Received" | "Cancelled"; created: string }
+export interface CourierPackage { status: "Received" | "Billed" | "Ready" | "Collected"; invoiceId?: string; id: string; tracking: string; account: string | null; weightLb: number; note: string; received: string; preAlertId: string | null }
 export interface Notice { id: string; account: string; message: string; at: string }
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -38,7 +38,7 @@ export function signupCourier(input: { name: string; email: string; phone: strin
   return delay(account);
 }
 
-export function createPreAlert(input: { account: string; retailer: string; tracking: string; description: string; value: number; invoice: { name: string; type: string; size: number; data: string } | null }) {
+export function createPreAlert(input: { account: string; retailer: string; tracking: string; description: string; value: number; insure?: boolean; invoice: { name: string; type: string; size: number; data: string } | null }) {
   requireEnabled();
   if (!accounts.some(a => a.number === input.account)) throw new Error("Account not found.");
   const tracking = norm(input.tracking);
@@ -48,7 +48,7 @@ export function createPreAlert(input: { account: string; retailer: string; track
   if (!input.invoice) throw new Error("Attach the invoice or receipt.");
   if (!/^(image\/(png|jpeg|webp)|application\/pdf)$/.test(input.invoice.type) || input.invoice.size > 5_000_000) throw new Error("The invoice must be a PNG, JPG, WebP or PDF under 5 MB.");
   if (preAlerts.some(p => norm(p.tracking) === tracking && p.status !== "Cancelled")) throw new Error("This tracking number already has a pre-alert.");
-  const record: PreAlert = { id: `PRE-${101 + preAlerts.length}`, account: input.account, retailer: input.retailer.trim(), tracking, description: input.description.trim(), value: input.value, invoiceName: input.invoice.name, invoiceData: input.invoice.data, status: "Expected", created: today() };
+  const record: PreAlert = { id: `PRE-${101 + preAlerts.length}`, account: input.account, retailer: input.retailer.trim(), tracking, description: input.description.trim(), value: input.value, insure: !!input.insure, invoiceName: input.invoice.name, invoiceData: input.invoice.data, status: "Expected", created: today() };
   preAlerts.unshift(record);
   return delay(record);
 }
@@ -61,7 +61,7 @@ export function cancelPreAlert(id: string) {
   return delay(p);
 }
 
-const notify = (account: string, message: string) => notices.unshift({ id: `MSG-${notices.length + 1}`, account, message: `${message} (simulated email)`, at: new Date().toISOString() });
+export const notify = (account: string, message: string) => notices.unshift({ id: `MSG-${notices.length + 1}`, account, message: `${message} (simulated email)`, at: new Date().toISOString() });
 
 /** Receiving at the warehouse. A tracking number with a pre-alert goes to that customer; any other needs an account or stays unassigned. */
 export function receivePackage(input: { tracking: string; account: string; weightLb: number; note: string }) {
@@ -75,7 +75,7 @@ export function receivePackage(input: { tracking: string; account: string; weigh
   if (typed && !accounts.some(a => a.number === typed)) throw new Error(`No account ${typed}.`);
   if (alert && typed && alert.account !== typed) throw new Error(`Pre-alert says this belongs to ${alert.account}, not ${typed}. Check the label.`);
   const account = alert?.account ?? (typed || null);
-  const pkg: CourierPackage = { id: `PKG-${101 + packages.length}`, tracking, account, weightLb: input.weightLb, note: input.note.trim(), received: new Date().toISOString(), preAlertId: alert?.id ?? null };
+  const pkg: CourierPackage = { status: "Received", id: `PKG-${101 + packages.length}`, tracking, account, weightLb: input.weightLb, note: input.note.trim(), received: new Date().toISOString(), preAlertId: alert?.id ?? null };
   packages.unshift(pkg);
   if (alert) alert.status = "Received";
   if (account) notify(account, `Your package ${tracking} arrived at our warehouse`);

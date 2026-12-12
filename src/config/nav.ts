@@ -58,6 +58,7 @@ export const NAV: Record<Role, NavGroup[]> = {
       { title: "Payments", url: "/payments", icon: Wallet, children: [
         { title: "Collect Payment", url: "/payments/collect" },
         { title: "Payment History", url: "/payments" },
+        { title: "Insurance Claims", url: "/claims" },
       ]},
       { title: "Ledger", url: "/ledger", icon: BookOpen },
       { title: "Invoices", url: "/invoices", icon: FileText },

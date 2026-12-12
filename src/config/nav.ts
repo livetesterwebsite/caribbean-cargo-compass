@@ -38,6 +38,7 @@ export const NAV: Record<Role, NavGroup[]> = {
         { title: "Deliveries List", url: "/deliveries" },
         { title: "Empties & Stock", url: "/deliveries/empties" },
       ]},
+      { title: "Courier", url: "/courier", icon: Package },
       { title: "Warehouse", url: "/warehouse", icon: Warehouse, children: [
         { title: "Receipt", url: "/warehouse/receipt" },
         { title: "Receipt List", url: "/warehouse/receipts" },
@@ -96,6 +97,7 @@ export const NAV: Record<Role, NavGroup[]> = {
       { title: "Documents", url: "/my/documents", icon: FolderOpen },
       { title: "Invoices & Payments", url: "/my/invoices", icon: Wallet },
       { title: "Request a Pickup", url: "/my/pickup", icon: Truck },
+      { title: "Pre-Alerts", url: "/my/prealerts", icon: Package },
       { title: "Profile", url: "/my/profile", icon: User },
     ]},
   ],

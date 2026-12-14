@@ -21,6 +21,7 @@ import { Route as AppLedgerRouteImport } from './routes/_app.ledger'
 import { Route as AppPortsRouteImport } from './routes/_app.ports'
 import { Route as AppRatesRouteImport } from './routes/_app.rates'
 import { Route as AppTrackRouteImport } from './routes/_app.track'
+import { Route as AppUsersRouteImport } from './routes/_app.users'
 import { Route as AppCourierIndexRouteImport } from './routes/_app.courier.index'
 import { Route as AppCourierBillingRouteImport } from './routes/_app.courier.billing'
 import { Route as AppDeliveriesIndexRouteImport } from './routes/_app.deliveries.index'
@@ -106,6 +107,11 @@ const AppRatesRoute = AppRatesRouteImport.update({
 const AppTrackRoute = AppTrackRouteImport.update({
   id: '/track',
   path: '/track',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppUsersRoute = AppUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCourierIndexRoute = AppCourierIndexRouteImport.update({
@@ -256,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/ports': typeof AppPortsRoute
   '/rates': typeof AppRatesRoute
   '/track': typeof AppTrackRoute
+  '/users': typeof AppUsersRoute
   '/courier/billing': typeof AppCourierBillingRoute
   '/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/deliveries/new': typeof AppDeliveriesNewRoute
@@ -296,6 +303,7 @@ export interface FileRoutesByTo {
   '/ports': typeof AppPortsRoute
   '/rates': typeof AppRatesRoute
   '/track': typeof AppTrackRoute
+  '/users': typeof AppUsersRoute
   '/courier/billing': typeof AppCourierBillingRoute
   '/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/deliveries/new': typeof AppDeliveriesNewRoute
@@ -338,6 +346,7 @@ export interface FileRoutesById {
   '/_app/ports': typeof AppPortsRoute
   '/_app/rates': typeof AppRatesRoute
   '/_app/track': typeof AppTrackRoute
+  '/_app/users': typeof AppUsersRoute
   '/_app/courier/billing': typeof AppCourierBillingRoute
   '/_app/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/_app/deliveries/new': typeof AppDeliveriesNewRoute
@@ -380,6 +389,7 @@ export interface FileRouteTypes {
     | '/ports'
     | '/rates'
     | '/track'
+    | '/users'
     | '/courier/billing'
     | '/deliveries/empties'
     | '/deliveries/new'
@@ -420,6 +430,7 @@ export interface FileRouteTypes {
     | '/ports'
     | '/rates'
     | '/track'
+    | '/users'
     | '/courier/billing'
     | '/deliveries/empties'
     | '/deliveries/new'
@@ -461,6 +472,7 @@ export interface FileRouteTypes {
     | '/_app/ports'
     | '/_app/rates'
     | '/_app/track'
+    | '/_app/users'
     | '/_app/courier/billing'
     | '/_app/deliveries/empties'
     | '/_app/deliveries/new'
@@ -579,6 +591,13 @@ declare module '@tanstack/react-router' {
       path: '/track'
       fullPath: '/track'
       preLoaderRoute: typeof AppTrackRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/users': {
+      id: '/_app/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof AppUsersRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/courier/': {
@@ -784,6 +803,7 @@ interface AppRouteChildren {
   AppPortsRoute: typeof AppPortsRoute
   AppRatesRoute: typeof AppRatesRoute
   AppTrackRoute: typeof AppTrackRoute
+  AppUsersRoute: typeof AppUsersRoute
   AppCourierBillingRoute: typeof AppCourierBillingRoute
   AppDeliveriesEmptiesRoute: typeof AppDeliveriesEmptiesRoute
   AppDeliveriesNewRoute: typeof AppDeliveriesNewRoute
@@ -824,6 +844,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPortsRoute: AppPortsRoute,
   AppRatesRoute: AppRatesRoute,
   AppTrackRoute: AppTrackRoute,
+  AppUsersRoute: AppUsersRoute,
   AppCourierBillingRoute: AppCourierBillingRoute,
   AppDeliveriesEmptiesRoute: AppDeliveriesEmptiesRoute,
   AppDeliveriesNewRoute: AppDeliveriesNewRoute,

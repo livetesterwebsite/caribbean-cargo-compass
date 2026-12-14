@@ -14,11 +14,14 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppSplatRouteImport } from './routes/_app.$'
 import { Route as AppClaimsRouteImport } from './routes/_app.claims'
 import { Route as AppCompaniesRouteImport } from './routes/_app.companies'
+import { Route as AppCompanyPaymentsRouteImport } from './routes/_app.company-payments'
 import { Route as AppCustomersRouteImport } from './routes/_app.customers'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppInvoicesRouteImport } from './routes/_app.invoices'
 import { Route as AppLedgerRouteImport } from './routes/_app.ledger'
+import { Route as AppPackagesRouteImport } from './routes/_app.packages'
 import { Route as AppPortsRouteImport } from './routes/_app.ports'
+import { Route as AppPricingRouteImport } from './routes/_app.pricing'
 import { Route as AppRatesRouteImport } from './routes/_app.rates'
 import { Route as AppTrackRouteImport } from './routes/_app.track'
 import { Route as AppUsersRouteImport } from './routes/_app.users'
@@ -74,6 +77,11 @@ const AppCompaniesRoute = AppCompaniesRouteImport.update({
   path: '/companies',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCompanyPaymentsRoute = AppCompanyPaymentsRouteImport.update({
+  id: '/company-payments',
+  path: '/company-payments',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCustomersRoute = AppCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
@@ -94,9 +102,19 @@ const AppLedgerRoute = AppLedgerRouteImport.update({
   path: '/ledger',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPackagesRoute = AppPackagesRouteImport.update({
+  id: '/packages',
+  path: '/packages',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPortsRoute = AppPortsRouteImport.update({
   id: '/ports',
   path: '/ports',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPricingRoute = AppPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => AppRoute,
 } as any)
 const AppRatesRoute = AppRatesRouteImport.update({
@@ -255,11 +273,14 @@ export interface FileRoutesByFullPath {
   '/$': typeof AppSplatRoute
   '/claims': typeof AppClaimsRoute
   '/companies': typeof AppCompaniesRoute
+  '/company-payments': typeof AppCompanyPaymentsRoute
   '/customers': typeof AppCustomersRoute
   '/dashboard': typeof AppDashboardRoute
   '/invoices': typeof AppInvoicesRoute
   '/ledger': typeof AppLedgerRoute
+  '/packages': typeof AppPackagesRoute
   '/ports': typeof AppPortsRoute
+  '/pricing': typeof AppPricingRoute
   '/rates': typeof AppRatesRoute
   '/track': typeof AppTrackRoute
   '/users': typeof AppUsersRoute
@@ -296,11 +317,14 @@ export interface FileRoutesByTo {
   '/$': typeof AppSplatRoute
   '/claims': typeof AppClaimsRoute
   '/companies': typeof AppCompaniesRoute
+  '/company-payments': typeof AppCompanyPaymentsRoute
   '/customers': typeof AppCustomersRoute
   '/dashboard': typeof AppDashboardRoute
   '/invoices': typeof AppInvoicesRoute
   '/ledger': typeof AppLedgerRoute
+  '/packages': typeof AppPackagesRoute
   '/ports': typeof AppPortsRoute
+  '/pricing': typeof AppPricingRoute
   '/rates': typeof AppRatesRoute
   '/track': typeof AppTrackRoute
   '/users': typeof AppUsersRoute
@@ -339,11 +363,14 @@ export interface FileRoutesById {
   '/_app/$': typeof AppSplatRoute
   '/_app/claims': typeof AppClaimsRoute
   '/_app/companies': typeof AppCompaniesRoute
+  '/_app/company-payments': typeof AppCompanyPaymentsRoute
   '/_app/customers': typeof AppCustomersRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/invoices': typeof AppInvoicesRoute
   '/_app/ledger': typeof AppLedgerRoute
+  '/_app/packages': typeof AppPackagesRoute
   '/_app/ports': typeof AppPortsRoute
+  '/_app/pricing': typeof AppPricingRoute
   '/_app/rates': typeof AppRatesRoute
   '/_app/track': typeof AppTrackRoute
   '/_app/users': typeof AppUsersRoute
@@ -382,11 +409,14 @@ export interface FileRouteTypes {
     | '/$'
     | '/claims'
     | '/companies'
+    | '/company-payments'
     | '/customers'
     | '/dashboard'
     | '/invoices'
     | '/ledger'
+    | '/packages'
     | '/ports'
+    | '/pricing'
     | '/rates'
     | '/track'
     | '/users'
@@ -423,11 +453,14 @@ export interface FileRouteTypes {
     | '/$'
     | '/claims'
     | '/companies'
+    | '/company-payments'
     | '/customers'
     | '/dashboard'
     | '/invoices'
     | '/ledger'
+    | '/packages'
     | '/ports'
+    | '/pricing'
     | '/rates'
     | '/track'
     | '/users'
@@ -465,11 +498,14 @@ export interface FileRouteTypes {
     | '/_app/$'
     | '/_app/claims'
     | '/_app/companies'
+    | '/_app/company-payments'
     | '/_app/customers'
     | '/_app/dashboard'
     | '/_app/invoices'
     | '/_app/ledger'
+    | '/_app/packages'
     | '/_app/ports'
+    | '/_app/pricing'
     | '/_app/rates'
     | '/_app/track'
     | '/_app/users'
@@ -544,6 +580,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCompaniesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/company-payments': {
+      id: '/_app/company-payments'
+      path: '/company-payments'
+      fullPath: '/company-payments'
+      preLoaderRoute: typeof AppCompanyPaymentsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/customers': {
       id: '/_app/customers'
       path: '/customers'
@@ -572,11 +615,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLedgerRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/packages': {
+      id: '/_app/packages'
+      path: '/packages'
+      fullPath: '/packages'
+      preLoaderRoute: typeof AppPackagesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/ports': {
       id: '/_app/ports'
       path: '/ports'
       fullPath: '/ports'
       preLoaderRoute: typeof AppPortsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/pricing': {
+      id: '/_app/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof AppPricingRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/rates': {
@@ -796,11 +853,14 @@ interface AppRouteChildren {
   AppSplatRoute: typeof AppSplatRoute
   AppClaimsRoute: typeof AppClaimsRoute
   AppCompaniesRoute: typeof AppCompaniesRoute
+  AppCompanyPaymentsRoute: typeof AppCompanyPaymentsRoute
   AppCustomersRoute: typeof AppCustomersRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppInvoicesRoute: typeof AppInvoicesRoute
   AppLedgerRoute: typeof AppLedgerRoute
+  AppPackagesRoute: typeof AppPackagesRoute
   AppPortsRoute: typeof AppPortsRoute
+  AppPricingRoute: typeof AppPricingRoute
   AppRatesRoute: typeof AppRatesRoute
   AppTrackRoute: typeof AppTrackRoute
   AppUsersRoute: typeof AppUsersRoute
@@ -837,11 +897,14 @@ const AppRouteChildren: AppRouteChildren = {
   AppSplatRoute: AppSplatRoute,
   AppClaimsRoute: AppClaimsRoute,
   AppCompaniesRoute: AppCompaniesRoute,
+  AppCompanyPaymentsRoute: AppCompanyPaymentsRoute,
   AppCustomersRoute: AppCustomersRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppInvoicesRoute: AppInvoicesRoute,
   AppLedgerRoute: AppLedgerRoute,
+  AppPackagesRoute: AppPackagesRoute,
   AppPortsRoute: AppPortsRoute,
+  AppPricingRoute: AppPricingRoute,
   AppRatesRoute: AppRatesRoute,
   AppTrackRoute: AppTrackRoute,
   AppUsersRoute: AppUsersRoute,

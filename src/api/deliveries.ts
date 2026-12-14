@@ -1,4 +1,5 @@
 import { delay } from "./_client";
+import { audit } from "./audit";
 import { consumeStock, emptyItems, releaseStock, reserveStock } from "./empties";
 
 // Stand-alone sales deliveries: never linked to shipping orders, and never deleted.
@@ -42,5 +43,6 @@ export function setDeliveryStatus(id: string, status: "Completed" | "Canceled") 
   if (record.status !== "Scheduled") throw new Error(`A ${record.status.toLowerCase()} delivery cannot be changed.`);
   if (status === "Completed") consumeStock(record.items); else releaseStock(record.items);
   record.status = status;
+  audit("Delivery", record.bol, status);
   return delay(record);
 }

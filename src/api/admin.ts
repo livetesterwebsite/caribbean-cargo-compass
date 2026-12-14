@@ -1,4 +1,5 @@
 import { delay } from "./_client";
+import { audit } from "./audit";
 import { companies, type Company } from "@/mocks/data";
 
 // ---------- Companies ----------
@@ -72,6 +73,7 @@ export function createUser(input: { name: string; email: string; role: AdminUser
   if (input.role === "staff" ? ![1, 2, 3, 4].includes(input.level as number) : input.level !== null) throw new Error(input.role === "staff" ? "Choose an access level for staff." : "Only staff have access levels.");
   const user: AdminUser = { ...input, email, name: input.name.trim(), id: `u${100 + users.length}`, active: true };
   users.push(user);
+  audit("User added", user.email, `${user.role}${user.level ? `, level ${user.level}` : ""}`);
   return delay(user);
 }
 
@@ -81,6 +83,7 @@ export function setUserActive(id: string, active: boolean) {
   if (!u) throw new Error("User not found.");
   if (!active) { guardLastAdmin(u); guardLastSuper(u); }
   u.active = active;
+  audit(active ? "User reactivated" : "User deactivated", u.email);
   return delay(u);
 }
 
@@ -90,5 +93,6 @@ export function setUserLevel(id: string, level: Level) {
   if (![1, 2, 3, 4].includes(level)) throw new Error("Level must be 1 to 4.");
   if (level !== 4) guardLastAdmin(u);
   u.level = level;
+  audit("User level changed", u.email, `Level ${level}`);
   return delay(u);
 }

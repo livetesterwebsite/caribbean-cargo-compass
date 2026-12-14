@@ -1,4 +1,5 @@
 import { delay } from "./_client";
+import { audit } from "./audit";
 import { collectFeeFor, feeSettings, storageDue, type FeeSettings } from "./fee-settings";
 import { orders, TODAY } from "@/mocks/data";
 
@@ -7,6 +8,7 @@ export function updateFeeSettings(patch: Partial<FeeSettings>) {
   const next = { ...feeSettings, ...patch };
   if (Object.values(next).some(v => !(v >= 0)) || next.collectPct > 100) throw new Error("Fees must be zero or more, and the collect fee at most 100%.");
   Object.assign(feeSettings, next);
+  audit("Fee settings changed", "Fees", Object.keys(patch).join(", "));
   return delay({ ...feeSettings });
 }
 
@@ -19,6 +21,7 @@ export function applyStorage(orderId: string) {
   const due = storageDue(o, TODAY);
   if (due.amount <= 0) throw new Error("No storage is due yet.");
   o.storageFee = due.amount;
+  audit("Storage fee added", o.bol, `$${due.amount.toFixed(2)}`);
   return delay(o);
 }
 

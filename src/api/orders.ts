@@ -1,4 +1,5 @@
 import { delay } from "./_client";
+import { audit } from "./audit";
 import { collectFeeFor } from "./fee-settings";
 import { orders, type Order } from "@/mocks/data";
 export type { Order };
@@ -8,6 +9,7 @@ export const createOrder = (o: Omit<Order, "id" | "bol">) => { const n = { ...o,
 export function logStatus(o: Order, status: Order["status"], user = "Staff", note?: string) {
   if (o.status === "Cancelled") throw new Error("A cancelled BOL cannot be changed.");
   o.status = status;
+  audit("BOL status", o.bol, `${status}${note ? `: ${note}` : ""}`, user);
   o.history = [...(o.history ?? []), { status, at: new Date().toISOString(), user, ...(note ? { note } : {}) }];
 }
 const find = (id: string) => { const o = orders.find(x => x.id === id); if (!o) throw new Error("BOL not found."); return o; };

@@ -1,4 +1,5 @@
 import { delay } from "./_client";
+import { audit } from "./audit";
 import { orders, orderTotal, payments, type Order, type Payment } from "@/mocks/data";
 export type { Payment };
 export const getPayments = () => delay(payments);
@@ -8,6 +9,7 @@ const add = (o: Order, amount: number, type: string, date: string) => {
   const record: Payment = { id: `PAY-${9000 + payments.length}`, date, hour: new Date().getHours(), amount, bol: o.bol, type, user: "Staff", deliveryId: null, port: o.port };
   payments.unshift(record);
   o.paid = cents(o.paid + amount);
+  audit(amount < 0 ? "Payment reversed" : "Payment", o.bol, `$${Math.abs(amount).toFixed(2)} ${type}`);
   return delay(record);
 };
 

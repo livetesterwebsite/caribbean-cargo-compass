@@ -1,4 +1,5 @@
 import { delay } from "./_client";
+import { audit } from "./audit";
 import { logStatus } from "./orders";
 import { orders, type Order } from "@/mocks/data";
 
@@ -13,6 +14,7 @@ export function acceptContract(orderId: string, name: string, agreed: boolean) {
   if (o.contract) throw new Error("The contract has already been accepted.");
   if (!agreed) throw new Error("Tick the box to accept the contract.");
   if (name.trim().toLowerCase() !== o.shipper.trim().toLowerCase()) throw new Error("Type the shipper's full name exactly as it appears on the BOL.");
+  audit("Contract accepted", o.bol, name.trim());
   o.contract = { name: name.trim(), at: new Date().toISOString(), version: CONTRACT_VERSION };
   return delay(o);
 }
@@ -27,6 +29,7 @@ export function setCustoms(orderId: string, status: "Hold" | "Cleared", note: st
   if (!note.trim()) throw new Error("Add a note for the customs entry.");
   if (o.customs?.at(-1)?.status === status) throw new Error(`Customs is already marked ${status.toLowerCase()}.`);
   o.customs = [...(o.customs ?? []), { status, note: note.trim(), at: new Date().toISOString(), user }];
+  audit("Customs", o.bol, `${status}: ${note.trim()}`, user);
   return delay(o);
 }
 
@@ -58,6 +61,7 @@ export function decideClaim(id: string, decision: "Approved" | "Rejected" | "Pai
   }
   if (decision === "Rejected" && !opts.note?.trim()) throw new Error("Give a reason for rejecting the claim.");
   c.status = decision;
+  audit("Claim", c.bol, `${c.id} ${decision.toLowerCase()}${opts.note ? `: ${opts.note}` : ""}`);
   if (opts.note) c.note = opts.note.trim();
   return delay(c);
 }

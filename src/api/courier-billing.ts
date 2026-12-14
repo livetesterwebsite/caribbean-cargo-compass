@@ -1,4 +1,5 @@
 import { delay } from "./_client";
+import { audit } from "./audit";
 import { accounts, notify, packages, preAlerts, type CourierPackage } from "./courier";
 import { PORTS } from "@/mocks/data";
 
@@ -48,6 +49,7 @@ export function payCourierInvoice(id: string, amount: number, method: string) {
   const due = cents(inv.total - inv.paid);
   if (!(amount > 0) || cents(amount) > due) throw new Error("Enter an amount up to the balance due.");
   inv.paid = cents(inv.paid + amount);
+  audit("Courier payment", inv.id, `$${cents(amount).toFixed(2)} ${method}`);
   inv.payments.push({ amount: cents(amount), method, at: new Date().toISOString() });
   return delay(inv);
 }
@@ -70,6 +72,7 @@ export function collectPackages(invoiceId: string, collector: string) {
   if (pkgs.some(p => p.status !== "Ready")) throw new Error("Packages must be marked ready before pickup.");
   if (inv.paid < inv.total) throw new Error(`Balance of $${(inv.total - inv.paid).toFixed(2)} must be paid before pickup.`);
   if (!collector.trim()) throw new Error("Enter the name of the person collecting.");
+  audit("Courier pickup", inv.id, `Collected by ${collector.trim()}`);
   pkgs.forEach(p => { p.status = "Collected"; p.note = `${p.note} Collected by ${collector.trim()} on ${new Date().toISOString().slice(0, 10)}.`.trim(); });
   return delay(inv);
 }

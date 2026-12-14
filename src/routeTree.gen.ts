@@ -23,8 +23,10 @@ import { Route as AppPackagesRouteImport } from './routes/_app.packages'
 import { Route as AppPortsRouteImport } from './routes/_app.ports'
 import { Route as AppPricingRouteImport } from './routes/_app.pricing'
 import { Route as AppRatesRouteImport } from './routes/_app.rates'
+import { Route as AppSystemStatusRouteImport } from './routes/_app.system-status'
 import { Route as AppTrackRouteImport } from './routes/_app.track'
 import { Route as AppUsersRouteImport } from './routes/_app.users'
+import { Route as AppWhatsappTermsRouteImport } from './routes/_app.whatsapp-terms'
 import { Route as AppCourierIndexRouteImport } from './routes/_app.courier.index'
 import { Route as AppCourierBillingRouteImport } from './routes/_app.courier.billing'
 import { Route as AppDeliveriesIndexRouteImport } from './routes/_app.deliveries.index'
@@ -122,6 +124,11 @@ const AppRatesRoute = AppRatesRouteImport.update({
   path: '/rates',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSystemStatusRoute = AppSystemStatusRouteImport.update({
+  id: '/system-status',
+  path: '/system-status',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTrackRoute = AppTrackRouteImport.update({
   id: '/track',
   path: '/track',
@@ -130,6 +137,11 @@ const AppTrackRoute = AppTrackRouteImport.update({
 const AppUsersRoute = AppUsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWhatsappTermsRoute = AppWhatsappTermsRouteImport.update({
+  id: '/whatsapp-terms',
+  path: '/whatsapp-terms',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCourierIndexRoute = AppCourierIndexRouteImport.update({
@@ -282,8 +294,10 @@ export interface FileRoutesByFullPath {
   '/ports': typeof AppPortsRoute
   '/pricing': typeof AppPricingRoute
   '/rates': typeof AppRatesRoute
+  '/system-status': typeof AppSystemStatusRoute
   '/track': typeof AppTrackRoute
   '/users': typeof AppUsersRoute
+  '/whatsapp-terms': typeof AppWhatsappTermsRoute
   '/courier/billing': typeof AppCourierBillingRoute
   '/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/deliveries/new': typeof AppDeliveriesNewRoute
@@ -326,8 +340,10 @@ export interface FileRoutesByTo {
   '/ports': typeof AppPortsRoute
   '/pricing': typeof AppPricingRoute
   '/rates': typeof AppRatesRoute
+  '/system-status': typeof AppSystemStatusRoute
   '/track': typeof AppTrackRoute
   '/users': typeof AppUsersRoute
+  '/whatsapp-terms': typeof AppWhatsappTermsRoute
   '/courier/billing': typeof AppCourierBillingRoute
   '/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/deliveries/new': typeof AppDeliveriesNewRoute
@@ -372,8 +388,10 @@ export interface FileRoutesById {
   '/_app/ports': typeof AppPortsRoute
   '/_app/pricing': typeof AppPricingRoute
   '/_app/rates': typeof AppRatesRoute
+  '/_app/system-status': typeof AppSystemStatusRoute
   '/_app/track': typeof AppTrackRoute
   '/_app/users': typeof AppUsersRoute
+  '/_app/whatsapp-terms': typeof AppWhatsappTermsRoute
   '/_app/courier/billing': typeof AppCourierBillingRoute
   '/_app/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/_app/deliveries/new': typeof AppDeliveriesNewRoute
@@ -418,8 +436,10 @@ export interface FileRouteTypes {
     | '/ports'
     | '/pricing'
     | '/rates'
+    | '/system-status'
     | '/track'
     | '/users'
+    | '/whatsapp-terms'
     | '/courier/billing'
     | '/deliveries/empties'
     | '/deliveries/new'
@@ -462,8 +482,10 @@ export interface FileRouteTypes {
     | '/ports'
     | '/pricing'
     | '/rates'
+    | '/system-status'
     | '/track'
     | '/users'
+    | '/whatsapp-terms'
     | '/courier/billing'
     | '/deliveries/empties'
     | '/deliveries/new'
@@ -507,8 +529,10 @@ export interface FileRouteTypes {
     | '/_app/ports'
     | '/_app/pricing'
     | '/_app/rates'
+    | '/_app/system-status'
     | '/_app/track'
     | '/_app/users'
+    | '/_app/whatsapp-terms'
     | '/_app/courier/billing'
     | '/_app/deliveries/empties'
     | '/_app/deliveries/new'
@@ -643,6 +667,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRatesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/system-status': {
+      id: '/_app/system-status'
+      path: '/system-status'
+      fullPath: '/system-status'
+      preLoaderRoute: typeof AppSystemStatusRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/track': {
       id: '/_app/track'
       path: '/track'
@@ -655,6 +686,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/users'
       preLoaderRoute: typeof AppUsersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/whatsapp-terms': {
+      id: '/_app/whatsapp-terms'
+      path: '/whatsapp-terms'
+      fullPath: '/whatsapp-terms'
+      preLoaderRoute: typeof AppWhatsappTermsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/courier/': {
@@ -862,8 +900,10 @@ interface AppRouteChildren {
   AppPortsRoute: typeof AppPortsRoute
   AppPricingRoute: typeof AppPricingRoute
   AppRatesRoute: typeof AppRatesRoute
+  AppSystemStatusRoute: typeof AppSystemStatusRoute
   AppTrackRoute: typeof AppTrackRoute
   AppUsersRoute: typeof AppUsersRoute
+  AppWhatsappTermsRoute: typeof AppWhatsappTermsRoute
   AppCourierBillingRoute: typeof AppCourierBillingRoute
   AppDeliveriesEmptiesRoute: typeof AppDeliveriesEmptiesRoute
   AppDeliveriesNewRoute: typeof AppDeliveriesNewRoute
@@ -906,8 +946,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppPortsRoute: AppPortsRoute,
   AppPricingRoute: AppPricingRoute,
   AppRatesRoute: AppRatesRoute,
+  AppSystemStatusRoute: AppSystemStatusRoute,
   AppTrackRoute: AppTrackRoute,
   AppUsersRoute: AppUsersRoute,
+  AppWhatsappTermsRoute: AppWhatsappTermsRoute,
   AppCourierBillingRoute: AppCourierBillingRoute,
   AppDeliveriesEmptiesRoute: AppDeliveriesEmptiesRoute,
   AppDeliveriesNewRoute: AppDeliveriesNewRoute,

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppSplatRouteImport } from './routes/_app.$'
+import { Route as AppAgentsRouteImport } from './routes/_app.agents'
 import { Route as AppAuditLogRouteImport } from './routes/_app.audit-log'
 import { Route as AppClaimsRouteImport } from './routes/_app.claims'
 import { Route as AppCompaniesRouteImport } from './routes/_app.companies'
@@ -25,6 +26,7 @@ import { Route as AppPackagesRouteImport } from './routes/_app.packages'
 import { Route as AppPortsRouteImport } from './routes/_app.ports'
 import { Route as AppPricingRouteImport } from './routes/_app.pricing'
 import { Route as AppRatesRouteImport } from './routes/_app.rates'
+import { Route as AppReportsRouteImport } from './routes/_app.reports'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSystemStatusRouteImport } from './routes/_app.system-status'
 import { Route as AppTrackRouteImport } from './routes/_app.track'
@@ -54,6 +56,7 @@ import { Route as AppWarehouseLabelScanRouteImport } from './routes/_app.warehou
 import { Route as AppWarehousePalletScanRouteImport } from './routes/_app.warehouse.pallet-scan'
 import { Route as AppWarehouseReceiptRouteImport } from './routes/_app.warehouse.receipt'
 import { Route as AppWarehouseReceiptsRouteImport } from './routes/_app.warehouse.receipts'
+import { Route as AppWarehouseScannerRouteImport } from './routes/_app.warehouse.scanner'
 import { Route as AppWarehouseStorageRouteImport } from './routes/_app.warehouse.storage'
 import { Route as AppWarehouseTalliesRouteImport } from './routes/_app.warehouse.tallies'
 import { Route as AppWarehouseTallyRouteImport } from './routes/_app.warehouse.tally'
@@ -70,6 +73,11 @@ const AppRoute = AppRouteImport.update({
 const AppSplatRoute = AppSplatRouteImport.update({
   id: '/$',
   path: '/$',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAgentsRoute = AppAgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAuditLogRoute = AppAuditLogRouteImport.update({
@@ -135,6 +143,11 @@ const AppPricingRoute = AppPricingRouteImport.update({
 const AppRatesRoute = AppRatesRouteImport.update({
   id: '/rates',
   path: '/rates',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReportsRoute = AppReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -282,6 +295,11 @@ const AppWarehouseReceiptsRoute = AppWarehouseReceiptsRouteImport.update({
   path: '/warehouse/receipts',
   getParentRoute: () => AppRoute,
 } as any)
+const AppWarehouseScannerRoute = AppWarehouseScannerRouteImport.update({
+  id: '/warehouse/scanner',
+  path: '/warehouse/scanner',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppWarehouseStorageRoute = AppWarehouseStorageRouteImport.update({
   id: '/warehouse/storage',
   path: '/warehouse/storage',
@@ -301,6 +319,7 @@ const AppWarehouseTallyRoute = AppWarehouseTallyRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof AppSplatRoute
+  '/agents': typeof AppAgentsRoute
   '/audit-log': typeof AppAuditLogRoute
   '/claims': typeof AppClaimsRoute
   '/companies': typeof AppCompaniesRoute
@@ -314,6 +333,7 @@ export interface FileRoutesByFullPath {
   '/ports': typeof AppPortsRoute
   '/pricing': typeof AppPricingRoute
   '/rates': typeof AppRatesRoute
+  '/reports': typeof AppReportsRoute
   '/settings': typeof AppSettingsRoute
   '/system-status': typeof AppSystemStatusRoute
   '/track': typeof AppTrackRoute
@@ -339,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/warehouse/pallet-scan': typeof AppWarehousePalletScanRoute
   '/warehouse/receipt': typeof AppWarehouseReceiptRoute
   '/warehouse/receipts': typeof AppWarehouseReceiptsRoute
+  '/warehouse/scanner': typeof AppWarehouseScannerRoute
   '/warehouse/storage': typeof AppWarehouseStorageRoute
   '/warehouse/tallies': typeof AppWarehouseTalliesRoute
   '/warehouse/tally': typeof AppWarehouseTallyRoute
@@ -350,6 +371,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof AppSplatRoute
+  '/agents': typeof AppAgentsRoute
   '/audit-log': typeof AppAuditLogRoute
   '/claims': typeof AppClaimsRoute
   '/companies': typeof AppCompaniesRoute
@@ -363,6 +385,7 @@ export interface FileRoutesByTo {
   '/ports': typeof AppPortsRoute
   '/pricing': typeof AppPricingRoute
   '/rates': typeof AppRatesRoute
+  '/reports': typeof AppReportsRoute
   '/settings': typeof AppSettingsRoute
   '/system-status': typeof AppSystemStatusRoute
   '/track': typeof AppTrackRoute
@@ -388,6 +411,7 @@ export interface FileRoutesByTo {
   '/warehouse/pallet-scan': typeof AppWarehousePalletScanRoute
   '/warehouse/receipt': typeof AppWarehouseReceiptRoute
   '/warehouse/receipts': typeof AppWarehouseReceiptsRoute
+  '/warehouse/scanner': typeof AppWarehouseScannerRoute
   '/warehouse/storage': typeof AppWarehouseStorageRoute
   '/warehouse/tallies': typeof AppWarehouseTalliesRoute
   '/warehouse/tally': typeof AppWarehouseTallyRoute
@@ -401,6 +425,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/_app/$': typeof AppSplatRoute
+  '/_app/agents': typeof AppAgentsRoute
   '/_app/audit-log': typeof AppAuditLogRoute
   '/_app/claims': typeof AppClaimsRoute
   '/_app/companies': typeof AppCompaniesRoute
@@ -414,6 +439,7 @@ export interface FileRoutesById {
   '/_app/ports': typeof AppPortsRoute
   '/_app/pricing': typeof AppPricingRoute
   '/_app/rates': typeof AppRatesRoute
+  '/_app/reports': typeof AppReportsRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/system-status': typeof AppSystemStatusRoute
   '/_app/track': typeof AppTrackRoute
@@ -439,6 +465,7 @@ export interface FileRoutesById {
   '/_app/warehouse/pallet-scan': typeof AppWarehousePalletScanRoute
   '/_app/warehouse/receipt': typeof AppWarehouseReceiptRoute
   '/_app/warehouse/receipts': typeof AppWarehouseReceiptsRoute
+  '/_app/warehouse/scanner': typeof AppWarehouseScannerRoute
   '/_app/warehouse/storage': typeof AppWarehouseStorageRoute
   '/_app/warehouse/tallies': typeof AppWarehouseTalliesRoute
   '/_app/warehouse/tally': typeof AppWarehouseTallyRoute
@@ -452,6 +479,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$'
+    | '/agents'
     | '/audit-log'
     | '/claims'
     | '/companies'
@@ -465,6 +493,7 @@ export interface FileRouteTypes {
     | '/ports'
     | '/pricing'
     | '/rates'
+    | '/reports'
     | '/settings'
     | '/system-status'
     | '/track'
@@ -490,6 +519,7 @@ export interface FileRouteTypes {
     | '/warehouse/pallet-scan'
     | '/warehouse/receipt'
     | '/warehouse/receipts'
+    | '/warehouse/scanner'
     | '/warehouse/storage'
     | '/warehouse/tallies'
     | '/warehouse/tally'
@@ -501,6 +531,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$'
+    | '/agents'
     | '/audit-log'
     | '/claims'
     | '/companies'
@@ -514,6 +545,7 @@ export interface FileRouteTypes {
     | '/ports'
     | '/pricing'
     | '/rates'
+    | '/reports'
     | '/settings'
     | '/system-status'
     | '/track'
@@ -539,6 +571,7 @@ export interface FileRouteTypes {
     | '/warehouse/pallet-scan'
     | '/warehouse/receipt'
     | '/warehouse/receipts'
+    | '/warehouse/scanner'
     | '/warehouse/storage'
     | '/warehouse/tallies'
     | '/warehouse/tally'
@@ -551,6 +584,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/_app/$'
+    | '/_app/agents'
     | '/_app/audit-log'
     | '/_app/claims'
     | '/_app/companies'
@@ -564,6 +598,7 @@ export interface FileRouteTypes {
     | '/_app/ports'
     | '/_app/pricing'
     | '/_app/rates'
+    | '/_app/reports'
     | '/_app/settings'
     | '/_app/system-status'
     | '/_app/track'
@@ -589,6 +624,7 @@ export interface FileRouteTypes {
     | '/_app/warehouse/pallet-scan'
     | '/_app/warehouse/receipt'
     | '/_app/warehouse/receipts'
+    | '/_app/warehouse/scanner'
     | '/_app/warehouse/storage'
     | '/_app/warehouse/tallies'
     | '/_app/warehouse/tally'
@@ -624,6 +660,13 @@ declare module '@tanstack/react-router' {
       path: '/$'
       fullPath: '/$'
       preLoaderRoute: typeof AppSplatRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/agents': {
+      id: '/_app/agents'
+      path: '/agents'
+      fullPath: '/agents'
+      preLoaderRoute: typeof AppAgentsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/audit-log': {
@@ -715,6 +758,13 @@ declare module '@tanstack/react-router' {
       path: '/rates'
       fullPath: '/rates'
       preLoaderRoute: typeof AppRatesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/reports': {
+      id: '/_app/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AppReportsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -920,6 +970,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWarehouseReceiptsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/warehouse/scanner': {
+      id: '/_app/warehouse/scanner'
+      path: '/warehouse/scanner'
+      fullPath: '/warehouse/scanner'
+      preLoaderRoute: typeof AppWarehouseScannerRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/warehouse/storage': {
       id: '/_app/warehouse/storage'
       path: '/warehouse/storage'
@@ -946,6 +1003,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppSplatRoute: typeof AppSplatRoute
+  AppAgentsRoute: typeof AppAgentsRoute
   AppAuditLogRoute: typeof AppAuditLogRoute
   AppClaimsRoute: typeof AppClaimsRoute
   AppCompaniesRoute: typeof AppCompaniesRoute
@@ -959,6 +1017,7 @@ interface AppRouteChildren {
   AppPortsRoute: typeof AppPortsRoute
   AppPricingRoute: typeof AppPricingRoute
   AppRatesRoute: typeof AppRatesRoute
+  AppReportsRoute: typeof AppReportsRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSystemStatusRoute: typeof AppSystemStatusRoute
   AppTrackRoute: typeof AppTrackRoute
@@ -984,6 +1043,7 @@ interface AppRouteChildren {
   AppWarehousePalletScanRoute: typeof AppWarehousePalletScanRoute
   AppWarehouseReceiptRoute: typeof AppWarehouseReceiptRoute
   AppWarehouseReceiptsRoute: typeof AppWarehouseReceiptsRoute
+  AppWarehouseScannerRoute: typeof AppWarehouseScannerRoute
   AppWarehouseStorageRoute: typeof AppWarehouseStorageRoute
   AppWarehouseTalliesRoute: typeof AppWarehouseTalliesRoute
   AppWarehouseTallyRoute: typeof AppWarehouseTallyRoute
@@ -995,6 +1055,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppSplatRoute: AppSplatRoute,
+  AppAgentsRoute: AppAgentsRoute,
   AppAuditLogRoute: AppAuditLogRoute,
   AppClaimsRoute: AppClaimsRoute,
   AppCompaniesRoute: AppCompaniesRoute,
@@ -1008,6 +1069,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPortsRoute: AppPortsRoute,
   AppPricingRoute: AppPricingRoute,
   AppRatesRoute: AppRatesRoute,
+  AppReportsRoute: AppReportsRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSystemStatusRoute: AppSystemStatusRoute,
   AppTrackRoute: AppTrackRoute,
@@ -1033,6 +1095,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppWarehousePalletScanRoute: AppWarehousePalletScanRoute,
   AppWarehouseReceiptRoute: AppWarehouseReceiptRoute,
   AppWarehouseReceiptsRoute: AppWarehouseReceiptsRoute,
+  AppWarehouseScannerRoute: AppWarehouseScannerRoute,
   AppWarehouseStorageRoute: AppWarehouseStorageRoute,
   AppWarehouseTalliesRoute: AppWarehouseTalliesRoute,
   AppWarehouseTallyRoute: AppWarehouseTallyRoute,

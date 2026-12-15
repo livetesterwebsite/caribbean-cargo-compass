@@ -1,5 +1,5 @@
 import { delay } from "./_client";
-import { HANDLING_FLAGS, type HandlingFlag } from "@/lib/pallet-scan.functions";
+import { HANDLING_FLAGS, type HandlingFlag } from "@/lib/pallet-scan";
 
 export interface Pallet { id: string; lengthIn: number; widthIn: number; heightIn: number; weightLb: number; flags: HandlingFlag[]; source: "Scan" | "Manual"; receiptId: string; notes: string; created: string }
 const pallets: Pallet[] = [];

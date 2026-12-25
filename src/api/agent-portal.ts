@@ -57,3 +57,46 @@ export async function confirmArrival(agent: string, containerId: string, note: s
   audit("Agent confirmed arrival", c.number, `${agent}${note.trim() ? `: ${note.trim()}` : ""}`, agent);
   return c.agentArrival;
 }
+
+// ---------- Agent documents ----------
+export const DOC_TYPES = ["Arrival notice", "Delivery receipt", "Customs clearance", "Damage report", "Other"] as const;
+export type DocType = (typeof DOC_TYPES)[number];
+export interface AgentDocument { id: string; agent: string; containerId: string; container: string; bol: string; type: DocType; name: string; size: number; mime: string; data: string; uploadedAt: string; status: "Uploaded" | "Reviewed" | "Withdrawn"; note: string }
+export const agentDocuments: AgentDocument[] = [];
+const ALLOWED = /^(application\/pdf|image\/(png|jpeg|webp))$/;
+
+export function uploadDocument(agent: string, input: { containerId: string; bol: string; type: DocType; note: string; file: { name: string; mime: string; size: number; data: string } | null }) {
+  const c = mine(agent).find(x => x.id === input.containerId);
+  if (!c) throw new Error("Choose a container that is shared with you.");
+  if (!DOC_TYPES.includes(input.type)) throw new Error("Choose a document type.");
+  if (!input.file) throw new Error("Attach the document.");
+  if (!ALLOWED.test(input.file.mime) || input.file.size > 5_000_000 || input.file.size <= 0) throw new Error("The file must be a PDF, PNG, JPG or WebP under 5 MB.");
+  if (input.bol && !active(c).some(o => o.bol === input.bol)) throw new Error("That BOL is not in this container.");
+  if (input.type === "Other" && !input.note.trim()) throw new Error("Add a note describing this document.");
+  const doc: AgentDocument = { id: `ADOC-${101 + agentDocuments.length}`, agent, containerId: c.id, container: c.number, bol: input.bol, type: input.type, name: input.file.name, size: input.file.size, mime: input.file.mime, data: input.file.data, uploadedAt: new Date().toISOString(), status: "Uploaded", note: input.note.trim() };
+  agentDocuments.unshift(doc);
+  audit("Agent document uploaded", c.number, `${doc.type}: ${doc.name}`, agent);
+  return delay(doc);
+}
+
+export const getMyDocuments = (agent: string) => delay(agentDocuments.filter(d => d.agent === agent));
+export const getAllAgentDocuments = () => delay(agentDocuments);
+
+/** Documents are never deleted. An agent can withdraw one until staff have reviewed it. */
+export function withdrawDocument(agent: string, id: string) {
+  const d = agentDocuments.find(x => x.id === id && x.agent === agent);
+  if (!d) throw new Error("Document not found.");
+  if (d.status !== "Uploaded") throw new Error(d.status === "Reviewed" ? "Staff have already reviewed this document." : "Already withdrawn.");
+  d.status = "Withdrawn";
+  audit("Agent document withdrawn", d.container, d.name, agent);
+  return delay(d);
+}
+
+export function reviewDocument(id: string, by: string) {
+  const d = agentDocuments.find(x => x.id === id);
+  if (!d) throw new Error("Document not found.");
+  if (d.status !== "Uploaded") throw new Error(`A ${d.status.toLowerCase()} document cannot be reviewed.`);
+  d.status = "Reviewed";
+  audit("Agent document reviewed", d.container, d.name, by);
+  return delay(d);
+}

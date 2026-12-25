@@ -32,3 +32,32 @@ describe("agent container sharing", () => {
     expect(() => unshareContainer(c.id, "Nobody")).toThrow(/not shared/);
   });
 });
+
+import { agentDocuments, reviewDocument, uploadDocument, withdrawDocument } from "./agent-portal";
+const file = { name: "arrival.pdf", mime: "application/pdf", size: 1000, data: "data:application/pdf;base64,AA==" };
+
+describe("agent documents", () => {
+  const agent = () => agents[0]!.name;
+  const shared = () => covered();
+  it("accepts only valid files for containers shared with the agent", async () => {
+    const base = { containerId: shared().id, bol: "", type: "Arrival notice" as const, note: "", file };
+    expect(() => uploadDocument(agent(), { ...base, file: null })).toThrow(/Attach/);
+    expect(() => uploadDocument(agent(), { ...base, file: { ...file, mime: "text/html" } })).toThrow(/PDF, PNG/);
+    expect(() => uploadDocument(agent(), { ...base, file: { ...file, size: 6_000_000 } })).toThrow(/5 MB/);
+    expect(() => uploadDocument(agent(), { ...base, bol: "BOL-NOPE" })).toThrow(/not in this container/);
+    expect(() => uploadDocument(agent(), { ...base, type: "Other" })).toThrow(/note/);
+    expect(() => uploadDocument("Someone Else", base)).toThrow(/shared with you/);
+    expect((await uploadDocument(agent(), base)).status).toBe("Uploaded");
+  });
+  it("lets the agent withdraw until staff review, and never deletes", async () => {
+    const mk = () => uploadDocument(agent(), { containerId: shared().id, bol: "", type: "Delivery receipt", note: "", file });
+    const a = await mk(), b = await mk();
+    expect(() => withdrawDocument("Someone Else", a.id)).toThrow(/not found/);
+    await withdrawDocument(agent(), a.id);
+    expect(() => withdrawDocument(agent(), a.id)).toThrow(/Already/);
+    expect(() => reviewDocument(a.id, "s")).toThrow(/cannot be reviewed/);
+    await reviewDocument(b.id, "s");
+    expect(() => withdrawDocument(agent(), b.id)).toThrow(/already reviewed/);
+    expect(agentDocuments.filter(d => d.id === a.id || d.id === b.id)).toHaveLength(2);
+  });
+});

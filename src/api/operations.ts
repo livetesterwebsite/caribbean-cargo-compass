@@ -10,14 +10,14 @@ export interface ReceiptPackage { trackingNumber: string; description: string; l
 export interface Receipt { id: string; orderId?: string; bol?: string; shipper: string; shipperPhone: string; consignee: string; consigneePhone: string; destinationPort: string; portOfLoading: string; hazardous: boolean; date: string; location: string; packages: ReceiptPackage[]; pieces: number; weight: number; notes: string; status: "Received" | "Tallied" | "Transferred" }
 export type NewReceiptInput = Omit<Receipt, "id" | "orderId" | "bol" | "pieces" | "weight" | "status">;
 export interface Tally { id: string; receiptId: string; bol: string | null; date: string; expected: number; counted: number; condition: "Good" | "Damaged"; notes: string; history?: { date: string; counted: number; condition: "Good" | "Damaged"; notes: string }[] }
-export interface Container { id: string; number: string; port: string; vessel: string; etd: string; eta: string; seal: string; status: "Draft" | "Shipped" | "Arrived"; orderIds: string[]; sailingId?: string; size?: ContainerSize; loadType?: LoadType }
+export interface Container { id: string; number: string; port: string; vessel: string; etd: string; eta: string; seal: string; status: "Draft" | "Shipped" | "Arrived"; orderIds: string[]; sailingId?: string; size?: ContainerSize; loadType?: LoadType; sharedWith?: string[]; agentArrival?: { agent: string; at: string; note: string } }
 export const piecesOf = (order: Order) => order.items.reduce((sum, item) => sum + item.qty, 0);
 export const weightOf = (order: Order) => order.items.reduce((sum, item) => sum + item.weight * item.qty, 0);
 export const volumeOf = (order: Order) => order.items.reduce((sum, item) => sum + item.cubicFeet * item.qty, 0);
 
 const receipts: Receipt[] = orders.filter(o => o.status === "In Warehouse").slice(0, 12).map((o, i) => ({ id: `WRC-${501 + i}`, orderId: o.id, bol: o.bol, shipper: o.shipper, shipperPhone: o.shipperPhone, consigneePhone: o.consigneePhone, consignee: o.consignee, destinationPort: o.port, portOfLoading: "Miami", hazardous: false, date: "2026-11-17", location: `Miami / A-${i + 1}`, packages: [], pieces: piecesOf(o), weight: weightOf(o), notes: "", status: "Transferred" }));
 const tallies: Tally[] = receipts.slice(0, 6).map((r, i) => ({ id: `TLY-${701 + i}`, receiptId: r.id, bol: r.bol ?? null, date: r.date, expected: r.pieces, counted: r.pieces, condition: "Good", notes: "" }));
-const containers: Container[] = Array.from(new Set(orders.filter(o => o.container).map(o => o.container))).slice(0, 8).flatMap((number, i) => {
+export const containers: Container[] = Array.from(new Set(orders.filter(o => o.container).map(o => o.container))).slice(0, 8).flatMap((number, i) => {
   const cargo = orders.filter(o => o.container === number);
   const first = cargo[0];
   if (!number || !first) return [];

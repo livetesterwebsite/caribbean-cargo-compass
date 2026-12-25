@@ -6,6 +6,8 @@ export interface Agent { id: string; name: string; ports: string[]; contact: str
 const seed: [string, string][] = [["Kingston Port Agency", "Kingston"], ["Demerara Cargo Services", "Georgetown"], ["Trini Freight Ltd", "Piarco"]];
 export const agents: Agent[] = AGENTS.map((name, i) => ({ id: `AG-${101 + i}`, name, ports: [seed.find(s => s[0] === name)?.[1] ?? PORTS[0]!.name], contact: "", phone: "", email: "", address: "", active: true }));
 export const getAgents = () => delay(agents);
+/** Until real sign-in exists, the agent screens act as this agent. */
+export const PORTAL_AGENT = agents[0]!.name;
 
 // The order form's agent list reads this shared list, so keep it in step with the active agents.
 const syncList = () => AGENTS.splice(0, AGENTS.length, ...agents.filter(a => a.active).map(a => a.name));

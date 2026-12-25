@@ -54,6 +54,7 @@ export const NAV: Record<Role, NavGroup[]> = {
       ]},
       { title: "Manifest", url: "/manifest", icon: Ship, children: [
         { title: "Sailing Schedule", url: "/manifest/sailings" },
+        { title: "Share with Agents", url: "/manifest/sharing" },
         { title: "Prepare Container", url: "/manifest/prepare" },
         { title: "Container List", url: "/manifest/containers" },
         { title: "Raw Manifest", url: "/manifest/raw" },

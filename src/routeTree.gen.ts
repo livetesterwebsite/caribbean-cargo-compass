@@ -32,6 +32,7 @@ import { Route as AppSystemStatusRouteImport } from './routes/_app.system-status
 import { Route as AppTrackRouteImport } from './routes/_app.track'
 import { Route as AppUsersRouteImport } from './routes/_app.users'
 import { Route as AppWhatsappTermsRouteImport } from './routes/_app.whatsapp-terms'
+import { Route as AppAgentContainersRouteImport } from './routes/_app.agent.containers'
 import { Route as AppCourierIndexRouteImport } from './routes/_app.courier.index'
 import { Route as AppCourierBillingRouteImport } from './routes/_app.courier.billing'
 import { Route as AppDeliveriesIndexRouteImport } from './routes/_app.deliveries.index'
@@ -42,6 +43,7 @@ import { Route as AppManifestDigitalRouteImport } from './routes/_app.manifest.d
 import { Route as AppManifestPrepareRouteImport } from './routes/_app.manifest.prepare'
 import { Route as AppManifestRawRouteImport } from './routes/_app.manifest.raw'
 import { Route as AppManifestSailingsRouteImport } from './routes/_app.manifest.sailings'
+import { Route as AppManifestSharingRouteImport } from './routes/_app.manifest.sharing'
 import { Route as AppMyDocumentsRouteImport } from './routes/_app.my.documents'
 import { Route as AppMyInvoicesRouteImport } from './routes/_app.my.invoices'
 import { Route as AppMyPickupRouteImport } from './routes/_app.my.pickup'
@@ -175,6 +177,11 @@ const AppWhatsappTermsRoute = AppWhatsappTermsRouteImport.update({
   path: '/whatsapp-terms',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAgentContainersRoute = AppAgentContainersRouteImport.update({
+  id: '/agent/containers',
+  path: '/agent/containers',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCourierIndexRoute = AppCourierIndexRouteImport.update({
   id: '/courier/',
   path: '/courier/',
@@ -223,6 +230,11 @@ const AppManifestRawRoute = AppManifestRawRouteImport.update({
 const AppManifestSailingsRoute = AppManifestSailingsRouteImport.update({
   id: '/manifest/sailings',
   path: '/manifest/sailings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppManifestSharingRoute = AppManifestSharingRouteImport.update({
+  id: '/manifest/sharing',
+  path: '/manifest/sharing',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMyDocumentsRoute = AppMyDocumentsRouteImport.update({
@@ -339,6 +351,7 @@ export interface FileRoutesByFullPath {
   '/track': typeof AppTrackRoute
   '/users': typeof AppUsersRoute
   '/whatsapp-terms': typeof AppWhatsappTermsRoute
+  '/agent/containers': typeof AppAgentContainersRoute
   '/courier/billing': typeof AppCourierBillingRoute
   '/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/deliveries/new': typeof AppDeliveriesNewRoute
@@ -347,6 +360,7 @@ export interface FileRoutesByFullPath {
   '/manifest/prepare': typeof AppManifestPrepareRoute
   '/manifest/raw': typeof AppManifestRawRoute
   '/manifest/sailings': typeof AppManifestSailingsRoute
+  '/manifest/sharing': typeof AppManifestSharingRoute
   '/my/documents': typeof AppMyDocumentsRoute
   '/my/invoices': typeof AppMyInvoicesRoute
   '/my/pickup': typeof AppMyPickupRoute
@@ -391,6 +405,7 @@ export interface FileRoutesByTo {
   '/track': typeof AppTrackRoute
   '/users': typeof AppUsersRoute
   '/whatsapp-terms': typeof AppWhatsappTermsRoute
+  '/agent/containers': typeof AppAgentContainersRoute
   '/courier/billing': typeof AppCourierBillingRoute
   '/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/deliveries/new': typeof AppDeliveriesNewRoute
@@ -399,6 +414,7 @@ export interface FileRoutesByTo {
   '/manifest/prepare': typeof AppManifestPrepareRoute
   '/manifest/raw': typeof AppManifestRawRoute
   '/manifest/sailings': typeof AppManifestSailingsRoute
+  '/manifest/sharing': typeof AppManifestSharingRoute
   '/my/documents': typeof AppMyDocumentsRoute
   '/my/invoices': typeof AppMyInvoicesRoute
   '/my/pickup': typeof AppMyPickupRoute
@@ -445,6 +461,7 @@ export interface FileRoutesById {
   '/_app/track': typeof AppTrackRoute
   '/_app/users': typeof AppUsersRoute
   '/_app/whatsapp-terms': typeof AppWhatsappTermsRoute
+  '/_app/agent/containers': typeof AppAgentContainersRoute
   '/_app/courier/billing': typeof AppCourierBillingRoute
   '/_app/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/_app/deliveries/new': typeof AppDeliveriesNewRoute
@@ -453,6 +470,7 @@ export interface FileRoutesById {
   '/_app/manifest/prepare': typeof AppManifestPrepareRoute
   '/_app/manifest/raw': typeof AppManifestRawRoute
   '/_app/manifest/sailings': typeof AppManifestSailingsRoute
+  '/_app/manifest/sharing': typeof AppManifestSharingRoute
   '/_app/my/documents': typeof AppMyDocumentsRoute
   '/_app/my/invoices': typeof AppMyInvoicesRoute
   '/_app/my/pickup': typeof AppMyPickupRoute
@@ -499,6 +517,7 @@ export interface FileRouteTypes {
     | '/track'
     | '/users'
     | '/whatsapp-terms'
+    | '/agent/containers'
     | '/courier/billing'
     | '/deliveries/empties'
     | '/deliveries/new'
@@ -507,6 +526,7 @@ export interface FileRouteTypes {
     | '/manifest/prepare'
     | '/manifest/raw'
     | '/manifest/sailings'
+    | '/manifest/sharing'
     | '/my/documents'
     | '/my/invoices'
     | '/my/pickup'
@@ -551,6 +571,7 @@ export interface FileRouteTypes {
     | '/track'
     | '/users'
     | '/whatsapp-terms'
+    | '/agent/containers'
     | '/courier/billing'
     | '/deliveries/empties'
     | '/deliveries/new'
@@ -559,6 +580,7 @@ export interface FileRouteTypes {
     | '/manifest/prepare'
     | '/manifest/raw'
     | '/manifest/sailings'
+    | '/manifest/sharing'
     | '/my/documents'
     | '/my/invoices'
     | '/my/pickup'
@@ -604,6 +626,7 @@ export interface FileRouteTypes {
     | '/_app/track'
     | '/_app/users'
     | '/_app/whatsapp-terms'
+    | '/_app/agent/containers'
     | '/_app/courier/billing'
     | '/_app/deliveries/empties'
     | '/_app/deliveries/new'
@@ -612,6 +635,7 @@ export interface FileRouteTypes {
     | '/_app/manifest/prepare'
     | '/_app/manifest/raw'
     | '/_app/manifest/sailings'
+    | '/_app/manifest/sharing'
     | '/_app/my/documents'
     | '/_app/my/invoices'
     | '/_app/my/pickup'
@@ -802,6 +826,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWhatsappTermsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/agent/containers': {
+      id: '/_app/agent/containers'
+      path: '/agent/containers'
+      fullPath: '/agent/containers'
+      preLoaderRoute: typeof AppAgentContainersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/courier/': {
       id: '/_app/courier/'
       path: '/courier'
@@ -870,6 +901,13 @@ declare module '@tanstack/react-router' {
       path: '/manifest/sailings'
       fullPath: '/manifest/sailings'
       preLoaderRoute: typeof AppManifestSailingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/manifest/sharing': {
+      id: '/_app/manifest/sharing'
+      path: '/manifest/sharing'
+      fullPath: '/manifest/sharing'
+      preLoaderRoute: typeof AppManifestSharingRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/my/documents': {
@@ -1023,6 +1061,7 @@ interface AppRouteChildren {
   AppTrackRoute: typeof AppTrackRoute
   AppUsersRoute: typeof AppUsersRoute
   AppWhatsappTermsRoute: typeof AppWhatsappTermsRoute
+  AppAgentContainersRoute: typeof AppAgentContainersRoute
   AppCourierBillingRoute: typeof AppCourierBillingRoute
   AppDeliveriesEmptiesRoute: typeof AppDeliveriesEmptiesRoute
   AppDeliveriesNewRoute: typeof AppDeliveriesNewRoute
@@ -1031,6 +1070,7 @@ interface AppRouteChildren {
   AppManifestPrepareRoute: typeof AppManifestPrepareRoute
   AppManifestRawRoute: typeof AppManifestRawRoute
   AppManifestSailingsRoute: typeof AppManifestSailingsRoute
+  AppManifestSharingRoute: typeof AppManifestSharingRoute
   AppMyDocumentsRoute: typeof AppMyDocumentsRoute
   AppMyInvoicesRoute: typeof AppMyInvoicesRoute
   AppMyPickupRoute: typeof AppMyPickupRoute
@@ -1075,6 +1115,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppTrackRoute: AppTrackRoute,
   AppUsersRoute: AppUsersRoute,
   AppWhatsappTermsRoute: AppWhatsappTermsRoute,
+  AppAgentContainersRoute: AppAgentContainersRoute,
   AppCourierBillingRoute: AppCourierBillingRoute,
   AppDeliveriesEmptiesRoute: AppDeliveriesEmptiesRoute,
   AppDeliveriesNewRoute: AppDeliveriesNewRoute,
@@ -1083,6 +1124,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppManifestPrepareRoute: AppManifestPrepareRoute,
   AppManifestRawRoute: AppManifestRawRoute,
   AppManifestSailingsRoute: AppManifestSailingsRoute,
+  AppManifestSharingRoute: AppManifestSharingRoute,
   AppMyDocumentsRoute: AppMyDocumentsRoute,
   AppMyInvoicesRoute: AppMyInvoicesRoute,
   AppMyPickupRoute: AppMyPickupRoute,

@@ -19,6 +19,7 @@ import { Route as AppCompaniesRouteImport } from './routes/_app.companies'
 import { Route as AppCompanyPaymentsRouteImport } from './routes/_app.company-payments'
 import { Route as AppCustomersRouteImport } from './routes/_app.customers'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as AppDocumentsRouteImport } from './routes/_app.documents'
 import { Route as AppInvoicesRouteImport } from './routes/_app.invoices'
 import { Route as AppLedgerRouteImport } from './routes/_app.ledger'
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
@@ -38,6 +39,7 @@ import { Route as AppCourierBillingRouteImport } from './routes/_app.courier.bil
 import { Route as AppDeliveriesIndexRouteImport } from './routes/_app.deliveries.index'
 import { Route as AppDeliveriesEmptiesRouteImport } from './routes/_app.deliveries.empties'
 import { Route as AppDeliveriesNewRouteImport } from './routes/_app.deliveries.new'
+import { Route as AppManifestAgentDocumentsRouteImport } from './routes/_app.manifest.agent-documents'
 import { Route as AppManifestContainersRouteImport } from './routes/_app.manifest.containers'
 import { Route as AppManifestDigitalRouteImport } from './routes/_app.manifest.digital'
 import { Route as AppManifestPrepareRouteImport } from './routes/_app.manifest.prepare'
@@ -110,6 +112,11 @@ const AppCustomersRoute = AppCustomersRouteImport.update({
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDocumentsRoute = AppDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
   getParentRoute: () => AppRoute,
 } as any)
 const AppInvoicesRoute = AppInvoicesRouteImport.update({
@@ -207,6 +214,12 @@ const AppDeliveriesNewRoute = AppDeliveriesNewRouteImport.update({
   path: '/deliveries/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppManifestAgentDocumentsRoute =
+  AppManifestAgentDocumentsRouteImport.update({
+    id: '/manifest/agent-documents',
+    path: '/manifest/agent-documents',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppManifestContainersRoute = AppManifestContainersRouteImport.update({
   id: '/manifest/containers',
   path: '/manifest/containers',
@@ -338,6 +351,7 @@ export interface FileRoutesByFullPath {
   '/company-payments': typeof AppCompanyPaymentsRoute
   '/customers': typeof AppCustomersRoute
   '/dashboard': typeof AppDashboardRoute
+  '/documents': typeof AppDocumentsRoute
   '/invoices': typeof AppInvoicesRoute
   '/ledger': typeof AppLedgerRoute
   '/notifications': typeof AppNotificationsRoute
@@ -355,6 +369,7 @@ export interface FileRoutesByFullPath {
   '/courier/billing': typeof AppCourierBillingRoute
   '/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/deliveries/new': typeof AppDeliveriesNewRoute
+  '/manifest/agent-documents': typeof AppManifestAgentDocumentsRoute
   '/manifest/containers': typeof AppManifestContainersRoute
   '/manifest/digital': typeof AppManifestDigitalRoute
   '/manifest/prepare': typeof AppManifestPrepareRoute
@@ -392,6 +407,7 @@ export interface FileRoutesByTo {
   '/company-payments': typeof AppCompanyPaymentsRoute
   '/customers': typeof AppCustomersRoute
   '/dashboard': typeof AppDashboardRoute
+  '/documents': typeof AppDocumentsRoute
   '/invoices': typeof AppInvoicesRoute
   '/ledger': typeof AppLedgerRoute
   '/notifications': typeof AppNotificationsRoute
@@ -409,6 +425,7 @@ export interface FileRoutesByTo {
   '/courier/billing': typeof AppCourierBillingRoute
   '/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/deliveries/new': typeof AppDeliveriesNewRoute
+  '/manifest/agent-documents': typeof AppManifestAgentDocumentsRoute
   '/manifest/containers': typeof AppManifestContainersRoute
   '/manifest/digital': typeof AppManifestDigitalRoute
   '/manifest/prepare': typeof AppManifestPrepareRoute
@@ -448,6 +465,7 @@ export interface FileRoutesById {
   '/_app/company-payments': typeof AppCompanyPaymentsRoute
   '/_app/customers': typeof AppCustomersRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/documents': typeof AppDocumentsRoute
   '/_app/invoices': typeof AppInvoicesRoute
   '/_app/ledger': typeof AppLedgerRoute
   '/_app/notifications': typeof AppNotificationsRoute
@@ -465,6 +483,7 @@ export interface FileRoutesById {
   '/_app/courier/billing': typeof AppCourierBillingRoute
   '/_app/deliveries/empties': typeof AppDeliveriesEmptiesRoute
   '/_app/deliveries/new': typeof AppDeliveriesNewRoute
+  '/_app/manifest/agent-documents': typeof AppManifestAgentDocumentsRoute
   '/_app/manifest/containers': typeof AppManifestContainersRoute
   '/_app/manifest/digital': typeof AppManifestDigitalRoute
   '/_app/manifest/prepare': typeof AppManifestPrepareRoute
@@ -504,6 +523,7 @@ export interface FileRouteTypes {
     | '/company-payments'
     | '/customers'
     | '/dashboard'
+    | '/documents'
     | '/invoices'
     | '/ledger'
     | '/notifications'
@@ -521,6 +541,7 @@ export interface FileRouteTypes {
     | '/courier/billing'
     | '/deliveries/empties'
     | '/deliveries/new'
+    | '/manifest/agent-documents'
     | '/manifest/containers'
     | '/manifest/digital'
     | '/manifest/prepare'
@@ -558,6 +579,7 @@ export interface FileRouteTypes {
     | '/company-payments'
     | '/customers'
     | '/dashboard'
+    | '/documents'
     | '/invoices'
     | '/ledger'
     | '/notifications'
@@ -575,6 +597,7 @@ export interface FileRouteTypes {
     | '/courier/billing'
     | '/deliveries/empties'
     | '/deliveries/new'
+    | '/manifest/agent-documents'
     | '/manifest/containers'
     | '/manifest/digital'
     | '/manifest/prepare'
@@ -613,6 +636,7 @@ export interface FileRouteTypes {
     | '/_app/company-payments'
     | '/_app/customers'
     | '/_app/dashboard'
+    | '/_app/documents'
     | '/_app/invoices'
     | '/_app/ledger'
     | '/_app/notifications'
@@ -630,6 +654,7 @@ export interface FileRouteTypes {
     | '/_app/courier/billing'
     | '/_app/deliveries/empties'
     | '/_app/deliveries/new'
+    | '/_app/manifest/agent-documents'
     | '/_app/manifest/containers'
     | '/_app/manifest/digital'
     | '/_app/manifest/prepare'
@@ -733,6 +758,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/documents': {
+      id: '/_app/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof AppDocumentsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/invoices': {
@@ -866,6 +898,13 @@ declare module '@tanstack/react-router' {
       path: '/deliveries/new'
       fullPath: '/deliveries/new'
       preLoaderRoute: typeof AppDeliveriesNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/manifest/agent-documents': {
+      id: '/_app/manifest/agent-documents'
+      path: '/manifest/agent-documents'
+      fullPath: '/manifest/agent-documents'
+      preLoaderRoute: typeof AppManifestAgentDocumentsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/manifest/containers': {
@@ -1048,6 +1087,7 @@ interface AppRouteChildren {
   AppCompanyPaymentsRoute: typeof AppCompanyPaymentsRoute
   AppCustomersRoute: typeof AppCustomersRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppDocumentsRoute: typeof AppDocumentsRoute
   AppInvoicesRoute: typeof AppInvoicesRoute
   AppLedgerRoute: typeof AppLedgerRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
@@ -1065,6 +1105,7 @@ interface AppRouteChildren {
   AppCourierBillingRoute: typeof AppCourierBillingRoute
   AppDeliveriesEmptiesRoute: typeof AppDeliveriesEmptiesRoute
   AppDeliveriesNewRoute: typeof AppDeliveriesNewRoute
+  AppManifestAgentDocumentsRoute: typeof AppManifestAgentDocumentsRoute
   AppManifestContainersRoute: typeof AppManifestContainersRoute
   AppManifestDigitalRoute: typeof AppManifestDigitalRoute
   AppManifestPrepareRoute: typeof AppManifestPrepareRoute
@@ -1102,6 +1143,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCompanyPaymentsRoute: AppCompanyPaymentsRoute,
   AppCustomersRoute: AppCustomersRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppDocumentsRoute: AppDocumentsRoute,
   AppInvoicesRoute: AppInvoicesRoute,
   AppLedgerRoute: AppLedgerRoute,
   AppNotificationsRoute: AppNotificationsRoute,
@@ -1119,6 +1161,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCourierBillingRoute: AppCourierBillingRoute,
   AppDeliveriesEmptiesRoute: AppDeliveriesEmptiesRoute,
   AppDeliveriesNewRoute: AppDeliveriesNewRoute,
+  AppManifestAgentDocumentsRoute: AppManifestAgentDocumentsRoute,
   AppManifestContainersRoute: AppManifestContainersRoute,
   AppManifestDigitalRoute: AppManifestDigitalRoute,
   AppManifestPrepareRoute: AppManifestPrepareRoute,
